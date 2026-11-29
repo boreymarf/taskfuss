@@ -8,6 +8,7 @@ import { info } from "@utils/logger";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/geist-mono";
 import "./styles/main.scss";
+import '@unocss/reset/eric-meyer.css'
 import 'virtual:uno.css'
 
 await attachConsole();

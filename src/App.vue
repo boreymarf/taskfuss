@@ -6,14 +6,11 @@ import BaseCombobox from './modules/base/components/BaseCombobox.vue';
 
 <template>
   <main class="container">
-    <h1>Component test</h1>
-    <BaseCombobox />
-    <h1>This is a test page</h1>
-    <h1>This is a test page</h1>
-    <h1>This is a test page</h1>
-    <h1>This is a test page</h1>
-    <h1>This is a test page</h1>
-    <h1>This is a test page</h1>
+    <br>
+    <br>
+    <br>
+    <br>
+    <BaseCombobox class="p-7"/>
   </main>
 </template>
 

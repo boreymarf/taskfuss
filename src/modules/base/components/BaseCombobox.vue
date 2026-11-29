@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { IconCancel, IconChevronDown, IconX } from '@tabler/icons-vue';
+import { IconChevronDown, IconX } from '@tabler/icons-vue';
 import {
     ComboboxAnchor,
     ComboboxCancel,
     ComboboxContent,
     ComboboxEmpty,
-    ComboboxGroup,
     ComboboxInput,
     ComboboxItem,
     ComboboxItemIndicator,
-    ComboboxLabel,
     ComboboxPortal,
     ComboboxRoot,
-    ComboboxSeparator,
     ComboboxTrigger,
     ComboboxViewport,
 } from 'reka-ui'
@@ -27,19 +24,21 @@ const items = [
 
 <template>
     <ComboboxRoot>
-        <ComboboxAnchor class="flex items-center">
-            <ComboboxInput class="" />
-            <ComboboxTrigger class="sqr justify-center align-center p-1 flex">
+        <ComboboxAnchor class="flex items-center w-full h-6">
+            <ComboboxInput class="h-full w-full m-0 p-0" />
+
+            <ComboboxTrigger class="sqr h-full shrink-0 flex items-center justify-center p-0">
                 <IconChevronDown size="1em" />
             </ComboboxTrigger>
-            <ComboboxCancel class="sqr justify-center align-center p-1 flex">
+
+            <ComboboxCancel class="sqr h-full shrink-0 flex items-center justify-center p-0">
                 <IconX size="1em" />
             </ComboboxCancel>
         </ComboboxAnchor>
 
         <ComboboxPortal>
-            <ComboboxContent class="border-2 border-solid border-black bg-white" position="popper" positionStrategy="fixed"
-                side="bottom" align="start" :side-offset="4">
+            <ComboboxContent class="border-2 border-solid border-black bg-white" position="popper"
+                positionStrategy="fixed" side="bottom" align="start" :side-offset="4">
                 <ComboboxViewport class="combobox-viewport">
                     <ComboboxEmpty class="combobox-empty">Ничего не найдено</ComboboxEmpty>
 
@@ -48,15 +47,6 @@ const items = [
                         {{ item.label }}
                     </ComboboxItem>
 
-                    <ComboboxSeparator class="combobox-separator" />
-
-                    <ComboboxGroup class="combobox-group">
-                        <ComboboxLabel class="combobox-label">Другое</ComboboxLabel>
-                        <ComboboxItem class="combobox-item" :value="'other'">
-                            <ComboboxItemIndicator class="combobox-item-indicator" />
-                            Другое
-                        </ComboboxItem>
-                    </ComboboxGroup>
                 </ComboboxViewport>
             </ComboboxContent>
         </ComboboxPortal>
