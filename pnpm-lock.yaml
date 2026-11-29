@@ -17,6 +17,9 @@ importers:
       '@pinia/colada':
         specifier: ^1.4.9
         version: 1.4.9(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.44(typescript@6.0.3)))(vue@3.5.44(typescript@6.0.3))
+      '@tabler/icons-vue':
+        specifier: ^3.53.0
+        version: 3.53.0(vue@3.5.44(typescript@6.0.3))
       '@tauri-apps/api':
         specifier: ^2
         version: 2.12.4
@@ -581,6 +584,14 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tabler/icons-vue@3.53.0':
+    resolution: {integrity: sha512-7+U/U4j5yozu4QSBCdJvgYCcWCA9Ik7IoDp08260J0j45v6bGH2S0WqiFDaczQx+IiSKCAEqMe9qmf7aOSzTAw==}
+    peerDependencies:
+      vue: '>=3.0.1'
+
+  '@tabler/icons@3.53.0':
+    resolution: {integrity: sha512-7V77PESErZob7+Ie4ibDs9tjRoMmZyjr3RpxRK3KLJejwggzxrkhVunbQ7xGYewjwdUyPc6dHpMvvft0prkkzQ==}
 
   '@tanstack/virtual-core@3.19.13':
     resolution: {integrity: sha512-CyCvMm7m5JuvPW6eMPZkZBZk6diySrlUQNNRpQPiEnh2vakyghx82Hw3wW2THFUsl6xJ6uM4lSUaiA2T0oYW8w==}
@@ -1853,6 +1864,13 @@ snapshots:
   '@rolldown/pluginutils@1.0.1': {}
 
   '@swc/helpers@0.5.24': {}
+
+  '@tabler/icons-vue@3.53.0(vue@3.5.44(typescript@6.0.3))':
+    dependencies:
+      '@tabler/icons': 3.53.0
+      vue: 3.5.44(typescript@6.0.3)
+
+  '@tabler/icons@3.53.0': {}
 
   '@tanstack/virtual-core@3.19.13': {}
 

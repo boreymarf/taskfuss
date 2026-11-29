@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IconCancel, IconChevronDown, IconX } from '@tabler/icons-vue';
 import {
     ComboboxAnchor,
     ComboboxCancel,
@@ -26,15 +27,19 @@ const items = [
 
 <template>
     <ComboboxRoot>
-        <ComboboxAnchor class="combobox-anchor">
-            <ComboboxInput class="combobox-input" />
-            <ComboboxTrigger class="combobox-trigger" />
-            <ComboboxCancel class="combobox-cancel" />
+        <ComboboxAnchor class="flex items-center">
+            <ComboboxInput class="" />
+            <ComboboxTrigger class="sqr justify-center align-center p-1 flex">
+                <IconChevronDown size="1em" />
+            </ComboboxTrigger>
+            <ComboboxCancel class="sqr justify-center align-center p-1 flex">
+                <IconX size="1em" />
+            </ComboboxCancel>
         </ComboboxAnchor>
 
         <ComboboxPortal>
-            <ComboboxContent class="bg-red combobox-content z-50" position="popper" positionStrategy="fixed" side="bottom"
-                align="start" :side-offset="4">
+            <ComboboxContent class="border-2 border-solid border-black bg-white" position="popper" positionStrategy="fixed"
+                side="bottom" align="start" :side-offset="4">
                 <ComboboxViewport class="combobox-viewport">
                     <ComboboxEmpty class="combobox-empty">Ничего не найдено</ComboboxEmpty>
 
