@@ -2,13 +2,15 @@ local M = {}
 
 function M.get_settings_fields(ctx)
     return {
-        title = {
+        {
+            id = "title",
             type = "str",
             required = true,
             label = "Название привычки",
             max_length = 100,
         },
-        target = {
+        {
+            id = "target",
             type = "int",
             required = true,
             label = "Цель в день",

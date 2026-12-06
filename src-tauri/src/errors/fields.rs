@@ -38,4 +38,6 @@ pub enum FormError {
     UnknownField { key: String },
     #[error("invalid values")]
     Invalid(HashMap<String, FieldValueError>),
+    #[error("duplicate field id: {id}")]
+    DuplicateFieldId { id: String },
 }

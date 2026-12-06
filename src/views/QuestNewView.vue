@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppError, commands, Field, FieldValueError, Plan } from '@/generated/bindings';
+import { AppError, commands, Field_Serialize, FieldValueError, Plan } from '@/generated/bindings';
 import BaseCombobox from '@/modules/base/components/BaseCombobox.vue';
 import { useDebounce } from '@/modules/base/composables/debounce';
 import { ComboboxOption } from '@/modules/base/types/combobox';
@@ -7,7 +7,7 @@ import FieldForm from '@/modules/fields/components/FieldForm.vue';
 import { extractSpectaError, unwrapAppError } from '@/utils/errors';
 import { computed, onMounted, ref, watch } from 'vue';
 
-type PlanSettingsFields = Record<string, Field>
+type PlanSettingsFields = Field_Serialize[]
 
 const plans = ref<Plan[]>([]) // all plans
 const selectedPlanId = ref<string | null>(null) // currently selected plan (or null)

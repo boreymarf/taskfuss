@@ -13,7 +13,7 @@ export const commands = {
 	 */
 	getAllPlans: () => __TAURI_INVOKE<Plan[]>("get_all_plans"),
 	debugSomething: () => __TAURI_INVOKE<null>("debug_something"),
-	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<{ [key in string]: Field_Serialize }>("get_plan_settings_fields", { planId }),
+	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<Field_Serialize[]>("get_plan_settings_fields", { planId }),
 	validateSettingsForm: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("validate_settings_form", { planId, settingsData }),
 };
 
@@ -81,7 +81,9 @@ export type Field_Serialize = {
 
 export type FormError = "NotAnObject" | ({ UnknownField: {
 	key: string,
-} }) & { Invalid?: never } | ({ Invalid: { [key in string]: FieldValueError } }) & { UnknownField?: never };
+} }) & { DuplicateFieldId?: never; Invalid?: never } | ({ Invalid: { [key in string]: FieldValueError } }) & { DuplicateFieldId?: never; UnknownField?: never } | ({ DuplicateFieldId: {
+	id: string,
+} }) & { Invalid?: never; UnknownField?: never };
 
 export type HookName = "onQuestCreate" | "onRecordCreate" | "getSettingsFields";
 
@@ -98,6 +100,8 @@ export type IntFieldSchema = IntFieldSchema_Serialize | IntFieldSchema_Deseriali
  *  Used when a setting expects a whole number within an optional range.
  */
 export type IntFieldSchema_Deserialize = {
+	/**  Unique key by which the frontend refers to this field. */
+	id: string,
 	/**  Whether the user must provide a value. */
 	required: boolean,
 	/**  Human-readable label shown next to the input. */
@@ -118,6 +122,8 @@ export type IntFieldSchema_Deserialize = {
  *  Used when a setting expects a whole number within an optional range.
  */
 export type IntFieldSchema_Serialize = {
+	/**  Unique key by which the frontend refers to this field. */
+	id: string,
 	/**  Whether the user must provide a value. */
 	required: boolean,
 	/**  Human-readable label shown next to the input. */
@@ -168,6 +174,8 @@ export type StrFieldSchema = StrFieldSchema_Serialize | StrFieldSchema_Deseriali
  *  Used when a setting expects a string within an optional length range.
  */
 export type StrFieldSchema_Deserialize = {
+	/**  Unique key by which the frontend refers to this field. */
+	id: string,
 	/**  Whether the user must provide a value. */
 	required: boolean,
 	/**  Human-readable label shown next to the input. */
@@ -188,6 +196,8 @@ export type StrFieldSchema_Deserialize = {
  *  Used when a setting expects a string within an optional length range.
  */
 export type StrFieldSchema_Serialize = {
+	/**  Unique key by which the frontend refers to this field. */
+	id: string,
 	/**  Whether the user must provide a value. */
 	required: boolean,
 	/**  Human-readable label shown next to the input. */

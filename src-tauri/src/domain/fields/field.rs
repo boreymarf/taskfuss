@@ -19,6 +19,16 @@ pub enum Field {
     Int(IntField),
 }
 
+impl Field {
+    /// The id used by the frontend to key this field's value.
+    pub fn id(&self) -> &str {
+        match self {
+            Field::Str(f) => &f.id,
+            Field::Int(f) => &f.id,
+        }
+    }
+}
+
 impl FieldSchema for Field {
     type Validated = FieldValue;
 

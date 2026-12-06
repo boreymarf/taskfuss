@@ -5,28 +5,29 @@ use crate::managed::PlanRuntime;
 
 /// Validated value produced by a single field.
 ///
-/// The frontend receives field definitions as a dictionary keyed by field id,
-/// where each entry is a schema describing how the field should be rendered and
-/// what rules it enforces:
+/// The frontend receives field definitions as an ordered array of schemas,
+/// each carrying its own id so the declaration order survives serialization:
 ///
 /// ```json
-/// {
-///   "display_name": {
+/// [
+///   {
 ///     "type": "str",
+///     "id": "display_name",
 ///     "required": true,
 ///     "label": "Display name",
 ///     "max_length": 64
 ///   },
-///   "max_uses": {
+///   {
 ///     "type": "int",
+///     "id": "max_uses",
 ///     "required": false,
 ///     "label": "Max uses",
 ///     "min": 0
 ///   }
-/// }
+/// ]
 /// ```
 ///
-/// The frontend returns user input in the same shape, keyed by the same ids:
+/// The frontend returns user input keyed by those ids:
 ///
 /// ```json
 /// {

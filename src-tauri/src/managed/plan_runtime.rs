@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use mlua::{Function, Lua, LuaSerdeExt, Table, Value};
 
-use crate::domain::{HookName, Field, QuestCreateAction, QuestCreateParams};
+use crate::domain::{Field, HookName, QuestCreateAction, QuestCreateParams};
 use crate::errors::{AppError, PlanRuntimeError};
 
 pub struct PlanRuntime;
@@ -45,7 +45,7 @@ impl PlanRuntime {
         module: &Table,
         path: &Path,
         ctx: Table,
-    ) -> Result<HashMap<String, Field>, AppError> {
+    ) -> Result<Vec<Field>, AppError> {
         let hook = HookName::GetSettingsFields;
         let path_str = path.to_string_lossy().into_owned();
 
@@ -67,7 +67,7 @@ impl PlanRuntime {
                     source: e,
                 })?;
 
-        let fields: HashMap<String, Field> =
+        let fields: Vec<Field> =
             lua.from_value(result_value)
                 .map_err(|e| PlanRuntimeError::HookDeserialize {
                     path: path_str,

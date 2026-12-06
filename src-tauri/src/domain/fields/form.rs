@@ -1,17 +1,20 @@
 // domain/form.rs
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::domain::fields::{Field, FieldSchema, FieldValue};
 use crate::errors::{FieldValueError, FormError};
 
-/// Validates raw frontend input against a set of field schemas.
+/// Validates raw frontend input against an ordered list of fields.
 ///
-/// Returns a dictionary of validated values on success, keyed by the same ids
-/// the schemas use. Unknown keys in `values` are rejected; missing keys are
-/// treated as `null` and validated by the field's own rules.
+/// Returns a dictionary of validated values on success, keyed by each field's
+/// id. Unknown keys in `values` are rejected; missing keys are treated as
+/// `null` and validated by the field's own rules.
+///
+/// Field ids must be unique within `fields`; a duplicate is rejected with
+/// [`FormError::DuplicateFieldId`].
 pub fn validate_form(
-    fields: &HashMap<String, Field>,
+    fields: &[Field],
     values: &Value,
 ) -> Result<HashMap<String, FieldValue>, FormError> {
     let null = Value::Null;
@@ -21,22 +24,33 @@ pub fn validate_form(
     // Is this even an object.
     let obj = values.as_object().ok_or(FormError::NotAnObject)?;
 
+    // Ids must be unique
+    // TODO: Later make sure it works with recursive fields
+    let mut seen = HashSet::with_capacity(fields.len());
+    for field in fields {
+        let id = field.id();
+        if !seen.insert(id) {
+            return Err(FormError::DuplicateFieldId { id: id.to_string() });
+        }
+    }
+
     // Reject unknown fields. Should never happen, but who knows.
-    for (key, value) in obj {
-        if !fields.contains_key(key) {
+    for key in obj.keys() {
+        if !fields.iter().any(|f| f.id() == key.as_str()) {
             return Err(FormError::UnknownField { key: key.clone() });
         }
     }
 
     // Just validate.
-    for (key, field) in fields {
-        let raw = obj.get(key).unwrap_or(&null);
+    for field in fields {
+        let id = field.id();
+        let raw = obj.get(id).unwrap_or(&null);
         match field.validate_value(raw) {
             Ok(v) => {
-                out.insert(key.clone(), v);
+                out.insert(id.to_string(), v);
             }
             Err(e) => {
-                errors.insert(key.clone(), e);
+                errors.insert(id.to_string(), e);
             }
         }
     }

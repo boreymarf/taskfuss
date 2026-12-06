@@ -10,6 +10,8 @@ use crate::errors::{FieldSchemaError, FieldValueError};
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename = "StrFieldSchema")]
 pub struct StrField {
+    /// Unique key by which the frontend refers to this field.
+    pub id: String,
     /// Whether the user must provide a value.
     pub required: bool,
     /// Human-readable label shown next to the input.

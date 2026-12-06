@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 
 use tauri::{AppHandle, Manager};
 
@@ -27,7 +27,7 @@ pub fn get_all_plans(app: AppHandle) -> Result<Vec<Plan>, AppError> {
 pub fn get_plan_settings_fields(
     app: AppHandle,
     plan_id: String,
-) -> Result<HashMap<String, Field>, AppError> {
+) -> Result<Vec<Field>, AppError> {
     let app_state = app.state::<AppState>();
 
     let plan = app_state
