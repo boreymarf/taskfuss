@@ -45,6 +45,8 @@ pub fn run() {
         commands::debug::debug_something,
         commands::plans::get_plan_settings_fields,
         commands::plans::validate_settings_form,
+        commands::quests::create_quest,
+        commands::managed::get_plan_runtime_stats,
     ]).dangerously_cast_bigints_to_number(); // Yeah fuck it, don't care
 
     #[cfg(debug_assertions)]
@@ -125,7 +127,7 @@ pub fn run() {
 
             // Managed
             let plan_registry = Arc::new(managed::PlanRegistry::new());
-            let plan_runtime = managed::PlanRuntime;
+            let plan_runtime = Arc::new(managed::PlanRuntime::new());
 
             // Repositories
             let quest_repo = Arc::new(repositories::QuestRepository::new());
@@ -170,6 +172,8 @@ pub fn run() {
             commands::plans::get_plan_settings_fields,
             commands::plans::get_all_plans,
             commands::plans::validate_settings_form,
+            commands::quests::create_quest,
+            commands::managed::get_plan_runtime_stats,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

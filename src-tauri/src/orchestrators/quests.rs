@@ -1,11 +1,14 @@
-use std::{fs, path::Path, sync::Arc};
+use std::path::Path;
+use std::sync::Arc;
 
-use log::{debug, info, warn};
+use serde_json::Value;
 
-use crate::db::DbConn;
-use crate::domain::{NewQuest, Quest};
-use crate::errors::{AppError, QuestError};
-use crate::services::QuestService;
+use crate::{
+    domain::{Field, Plan, validate_form},
+    errors::{AppError, PlanError},
+    managed::{PlanRegistry, PlanRuntime},
+    services::QuestService,
+};
 
 pub struct QuestOrchestrator {
     quest_service: Arc<QuestService>,
@@ -16,5 +19,27 @@ impl QuestOrchestrator {
         Self { quest_service }
     }
 
-    pub fn create_quest(quest: NewQuest) {}
+    pub fn create_quest(
+        &self,
+        plan_registry: Arc<PlanRegistry>,
+        plan_runtime: Arc<PlanRuntime>,
+        plan_id: String,
+        settings_data: Value,
+    ) -> Result<(), AppError> {
+        log::info!(
+            "create_quest: plan_id={}, settings_data={}",
+            plan_id,
+            settings_data
+        );
+
+        let plan: Plan = plan_registry
+            .get(&plan_id)
+            .ok_or_else(|| PlanError::NotFound {
+                plan_id: plan_id.clone(),
+            })?;
+
+        let _ = (&self.quest_service, plan, plan_runtime, Path::new(&plan_id));
+
+        Ok(())
+    }
 }

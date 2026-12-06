@@ -10,7 +10,7 @@ pub struct AppState {
     pub database: Arc<Database>,
     pub storage: Arc<Storage>,
     pub plan_registry: Arc<PlanRegistry>,
-    pub plan_runtime: PlanRuntime,
+    pub plan_runtime: Arc<PlanRuntime>,
 
     pub quest_repo: Arc<QuestRepository>,
 

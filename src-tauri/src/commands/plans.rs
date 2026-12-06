@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager};
 use crate::{
     domain::{Field, Plan, validate_form},
     errors::{AppError, FormError, PlanError},
-    managed::{AppState, PlanRuntime},
+    managed::AppState,
 };
 
 use serde_json::Value;
@@ -37,11 +37,12 @@ pub fn get_plan_settings_fields(
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
 
-    let lua = PlanRuntime::create_lua_vm();
-    let module = PlanRuntime::load_module(&lua, &entry_path)?;
-    let ctx = PlanRuntime::create_context(&lua, &entry_path)?;
+    let runtime = &app_state.plan_runtime;
+    let lua = runtime.create_lua_vm();
+    let module = runtime.load_module(&lua, &entry_path)?;
+    let ctx = runtime.create_context(&lua, &entry_path)?;
 
-    PlanRuntime::get_settings_fields(&lua, &module, &entry_path, ctx)
+    runtime.get_settings_fields(&lua, &module, &entry_path, ctx)
 }
 
 #[tauri::command]
@@ -60,11 +61,12 @@ pub fn validate_settings_form(
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
 
-    let lua = PlanRuntime::create_lua_vm();
-    let module = PlanRuntime::load_module(&lua, &entry_path)?;
-    let ctx = PlanRuntime::create_context(&lua, &entry_path)?;
+    let runtime = &app_state.plan_runtime;
+    let lua = runtime.create_lua_vm();
+    let module = runtime.load_module(&lua, &entry_path)?;
+    let ctx = runtime.create_context(&lua, &entry_path)?;
 
-    let settings_fields = PlanRuntime::get_settings_fields(&lua, &module, &entry_path, ctx)?;
+    let settings_fields = runtime.get_settings_fields(&lua, &module, &entry_path, ctx)?;
 
     validate_form(&settings_fields, &settings_data)?;
 

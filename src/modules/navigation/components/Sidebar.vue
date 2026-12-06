@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { IconClipboardSearch } from '@tabler/icons-vue'
+import { IconClipboardSearch, IconHome } from '@tabler/icons-vue'
 
 const navItems = [
+    { to: '/', label: 'Home', icon: IconHome },
     { to: '/quests', label: 'Quests', icon: IconClipboardSearch },
 ]
 </script>

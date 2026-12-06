@@ -9,10 +9,16 @@ pub enum HookName {
 }
 
 impl HookName {
+    pub const ALL: &'static [HookName] = &[
+        HookName::OnQuestCreate,
+        HookName::OnRecordCreate,
+        HookName::GetSettingsFields,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::OnQuestCreate    => "on_quest_create",
-            Self::OnRecordCreate   => "on_record_create",
+            Self::OnQuestCreate => "on_quest_create",
+            Self::OnRecordCreate => "on_record_create",
             Self::GetSettingsFields => "get_settings_fields",
         }
     }

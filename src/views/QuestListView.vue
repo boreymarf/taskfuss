@@ -11,6 +11,10 @@ const openModalNewQuest = async () => {
     open.value = true
 }
 
+const closeModalNewQuest = async () => {
+    open.value = false
+}
+
 </script>
 
 <template>
@@ -20,10 +24,9 @@ const openModalNewQuest = async () => {
     </BaseButton>
 
     <!-- Quest creation modal -->
-    <BaseModal v-model:open="open" title="Quest creation" :show_submit="true" close_preset="cancel" @submit=""
-        submit_preset="create">
+    <BaseModal v-model:open="open" title="Quest creation" :show_submit="false" :show_close="false">
 
-        <QuestNewView />
+        <QuestNewView @cancel="closeModalNewQuest" @submit="closeModalNewQuest"/>
 
     </BaseModal>
 </template>

@@ -15,6 +15,8 @@ export const commands = {
 	debugSomething: () => __TAURI_INVOKE<null>("debug_something"),
 	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<Field_Serialize[]>("get_plan_settings_fields", { planId }),
 	validateSettingsForm: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("validate_settings_form", { planId, settingsData }),
+	createQuest: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("create_quest", { planId, settingsData }),
+	getPlanRuntimeStats: () => __TAURI_INVOKE<HookStatsSnapshot[]>("get_plan_runtime_stats"),
 };
 
 /* Types */
@@ -86,6 +88,13 @@ export type FormError = "NotAnObject" | ({ UnknownField: {
 } }) & { Invalid?: never; UnknownField?: never };
 
 export type HookName = "onQuestCreate" | "onRecordCreate" | "getSettingsFields";
+
+export type HookStatsSnapshot = {
+	hook: HookName,
+	calls: number,
+	errors: number,
+	total_duration_ns: number,
+};
 
 /**
  *  Schema for a plain integer input field.
