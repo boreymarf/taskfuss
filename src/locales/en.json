@@ -1,4 +1,22 @@
 {
+  "base": {
+    "combobox": { "not_found": "No results found" },
+    "modal": {
+      "title": "Dialog",
+      "close": "Close",
+      "ok": "OK",
+      "submit": "Submit",
+      "create": "Create",
+      "save": "Save",
+      "update": "Update",
+      "delete": "Delete",
+      "confirm": "Confirm",
+      "apply": "Apply",
+      "yes": "Yes",
+      "no": "No",
+      "cancel": "Cancel"
+    }
+  },
   "errors": {
     "fields": {
       "Required": "This field is required",

@@ -11,7 +11,7 @@ const model = defineModel<string | number>();
 </script>
 
 <template>
-  <input :type="type" v-bind="$attrs" v-model="model" />
+  <input :type="type" v-bind="$attrs" v-model="model" class="h-8 bg-light-gray" />
 </template>
 
 <style scoped lang="scss">

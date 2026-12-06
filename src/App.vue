@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import BaseCombobox from './modules/base/components/BaseCombobox.vue';
-
+import { RouterView } from 'vue-router'
+import Sidebar from './modules/navigation/components/Sidebar.vue';
 
 </script>
 
 <template>
-  <main class="container">
-    <br>
-    <br>
-    <br>
-    <br>
-    <BaseCombobox class="p-7"/>
-  </main>
-</template>
+  <div class="h-screen flex">
+    <Sidebar />
+    <main class="grow border-l border-solid border-black p-4">
+      <RouterView />
+    </main>
 
-<style scoped></style>
+  </div>
+
+</template>

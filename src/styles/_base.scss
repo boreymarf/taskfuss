@@ -1,19 +1,57 @@
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
 body {
   font-family: "Inter Variable", system-ui, sans-serif;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: currentColor;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+  color: inherit;
+}
+
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.25rem;
+}
+h4 {
+  font-size: 1.125rem;
+}
+h5 {
+  font-size: 1rem;
+}
+h6 {
+  font-size: 0.875rem;
+}
+
 pre {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);      
-  line-height: 1.2;                
-  tab-size: 2;                     
-  overflow-x: auto;                
-  white-space: pre;                
-  font-variant-ligatures: none;   
-  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  tab-size: 2;
+  overflow-x: auto;
+  white-space: pre;
+  font-variant-ligatures: none;
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
   hyphens: none;
 }
