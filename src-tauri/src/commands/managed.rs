@@ -1,6 +1,6 @@
 use tauri::{AppHandle, Manager};
 
-use crate::managed::{AppState, HookStatsSnapshot};
+use crate::{domain::HookStatsSnapshot, managed::AppState};
 
 #[tauri::command]
 #[specta::specta]

@@ -4,6 +4,7 @@ mod commands;
 mod db;
 mod domain;
 mod errors;
+mod execution;
 mod managed;
 mod orchestrators;
 mod repositories;
@@ -39,15 +40,17 @@ fn get_app_data_dir(app: tauri::AppHandle) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Spectra type generation
-    let mut builder = Builder::new().commands(tauri_specta::collect_commands![
-        greet,
-        commands::plans::get_all_plans,
-        commands::debug::debug_something,
-        commands::plans::get_plan_settings_fields,
-        commands::plans::validate_settings_form,
-        commands::quests::create_quest,
-        commands::managed::get_plan_runtime_stats,
-    ]).dangerously_cast_bigints_to_number(); // Yeah fuck it, don't care
+    let mut builder = Builder::new()
+        .commands(tauri_specta::collect_commands![
+            greet,
+            commands::plans::get_all_plans,
+            commands::debug::debug_something,
+            commands::plans::get_plan_settings_fields,
+            commands::plans::validate_settings_form,
+            commands::quests::create_quest,
+            commands::managed::get_plan_runtime_stats,
+        ])
+        .dangerously_cast_bigints_to_number(); // Yeah fuck it, don't care
 
     #[cfg(debug_assertions)]
     builder
@@ -115,10 +118,9 @@ pub fn run() {
         )
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
-            // Spectra events
             builder.mount_events(app);
 
-            // DB Stuff
+            // DB
             let storage = Arc::new(managed::Storage::resolve(app)?);
             let db_path = storage.db_file();
             let pool = db::pool::create_pool(&db_path)?;
@@ -127,19 +129,24 @@ pub fn run() {
 
             // Managed
             let plan_registry = Arc::new(managed::PlanRegistry::new());
-            let plan_runtime = Arc::new(managed::PlanRuntime::new());
+            let plan_stats = Arc::new(managed::PlanStats::new());
+            let plan_manager = Arc::new(execution::PlanManager::new(
+                Arc::clone(&plan_registry),
+                Arc::clone(&plan_stats),
+            ));
 
             // Repositories
             let quest_repo = Arc::new(repositories::QuestRepository::new());
 
             // Services
-            let quest_service = Arc::new(services::QuestService::new(quest_repo.clone()));
+            let quest_service = Arc::new(services::QuestService::new(Arc::clone(&quest_repo)));
 
-            // Orchestration
-            let quest_orchestrator =
-                Arc::new(orchestrators::QuestOrchestrator::new(quest_service.clone()));
+            // Orchestrators
+            let quest_orchestrator = Arc::new(orchestrators::QuestOrchestrator::new(Arc::clone(
+                &quest_service,
+            )));
 
-            // Setup
+            // Load on-disk plans
             let plans_dir = app
                 .path()
                 .resolve("plans", tauri::path::BaseDirectory::Resource)
@@ -149,12 +156,12 @@ pub fn run() {
                 .register_all_plans(&plans_dir)
                 .map_err(|e| e.to_string())?;
 
-            // Shove em inside
             let app_state = managed::AppState {
                 storage,
                 database,
                 plan_registry,
-                plan_runtime,
+                plan_stats,
+                plan_manager,
                 quest_repo,
                 quest_service,
                 quest_orchestrator,
@@ -162,7 +169,6 @@ pub fn run() {
             app.manage(app_state);
 
             log::info!("Tauri setup complete");
-
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
