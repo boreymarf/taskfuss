@@ -1,7 +1,7 @@
 use serde::Serialize;
 
 use crate::domain::FieldSchema;
-use crate::managed::PlanRuntime;
+use crate::execution::PlanRuntime;
 
 /// Validated value produced by a single field.
 ///

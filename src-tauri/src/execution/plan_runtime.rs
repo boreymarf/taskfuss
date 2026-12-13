@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::domain::{Field, HookName, QuestCreateAction, QuestCreateParams};
 use crate::errors::{AppError, PlanRuntimeError};
-use crate::managed::PlanStats;
+use crate::managed::PlansStats;
 
 use super::RunningPlans;
 
@@ -18,7 +18,8 @@ pub struct PlanRuntime {
     path: PathBuf,
     lua: Lua,
     module: Table,
-    stats: Arc<PlanStats>,
+    ctx: Table,
+    stats: Arc<PlansStats>,
     running: Arc<RunningPlans>,
 }
 
@@ -26,7 +27,7 @@ impl PlanRuntime {
     pub(crate) fn load(
         id: Uuid,
         path: &Path,
-        stats: Arc<PlanStats>,
+        stats: Arc<PlansStats>,
         running: Arc<RunningPlans>,
     ) -> Result<Self, AppError> {
         let lua = Lua::new();
@@ -39,11 +40,23 @@ impl PlanRuntime {
                     source: e,
                 })?;
 
+        let ctx = lua
+            .create_table()
+            .and_then(|t| {
+                t.set("now", chrono::Utc::now().timestamp())?;
+                Ok(t)
+            })
+            .map_err(|e| PlanRuntimeError::ContextCreate {
+                path: path.to_string_lossy().into_owned(),
+                source: e,
+            })?;
+
         Ok(Self {
             id,
             path: path.to_owned(),
             lua,
             module,
+            ctx,
             stats,
             running,
         })
@@ -77,13 +90,8 @@ impl PlanRuntime {
         let path_str = self.path.to_string_lossy().into_owned();
 
         let result = (|| -> Result<Out, AppError> {
-            let ctx = self
-                .lua
-                .create_table()
-                .and_then(|t| {
-                    t.set("now", chrono::Utc::now().timestamp())?;
-                    Ok(t)
-                })
+            self.ctx
+                .set("now", chrono::Utc::now().timestamp())
                 .map_err(|e| PlanRuntimeError::ContextCreate {
                     path: path_str.clone(),
                     source: e,
@@ -108,7 +116,7 @@ impl PlanRuntime {
                     })?;
 
             let value =
-                func.call((ctx, params_value))
+                func.call((self.ctx.clone(), params_value))
                     .map_err(|e| PlanRuntimeError::HookInvoke {
                         path: path_str.clone(),
                         hook,

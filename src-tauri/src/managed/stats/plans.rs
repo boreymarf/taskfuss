@@ -4,11 +4,11 @@ use serde::Serialize;
 
 use crate::domain::HookName;
 
-pub struct PlanStats {
+pub struct PlansStats {
     hooks: HashMap<HookName, HookStats>,
 }
 
-impl PlanStats {
+impl PlansStats {
     pub fn new() -> Self {
         let hooks = HookName::ALL
             .iter()
@@ -41,7 +41,7 @@ impl PlanStats {
     }
 }
 
-impl Default for PlanStats {
+impl Default for PlansStats {
     fn default() -> Self {
         Self::new()
     }

@@ -1,12 +1,10 @@
-use std::sync::Arc;
-
-use tauri::{AppHandle, Manager};
-
-use crate::errors::AppError;
-use crate::managed::AppState;
-use crate::orchestrators::QuestOrchestrator;
+use std::path::Path;
 
 use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::errors::{AppError, PlanError};
+use crate::managed::AppState;
 
 #[tauri::command]
 #[specta::specta]
@@ -19,14 +17,17 @@ pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Re
 
     let app_state = app.state::<AppState>();
 
-    let orchestrator = QuestOrchestrator::new(app_state.quest_service.clone());
+    let plan = app_state
+        .plan_registry
+        .get(&plan_id)
+        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
 
-    orchestrator.create_quest(
-        app_state.plan_registry.clone(),
-        app_state.plan_runtime.clone(),
-        plan_id,
-        settings_data,
-    )?;
+    let entry_path = Path::new(&plan.path).join(&plan.entry);
+    let runtime = app_state.plan_manager.create_runtime(&entry_path)?;
+
+    app_state
+        .quest_orchestrator
+        .create_quest(&plan, runtime, settings_data)?;
 
     Ok(())
 }

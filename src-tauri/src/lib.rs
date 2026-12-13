@@ -122,52 +122,25 @@ pub fn run() {
 
             // DB
             let storage = Arc::new(managed::Storage::resolve(app)?);
-            let db_path = storage.db_file();
-            let pool = db::pool::create_pool(&db_path)?;
+            let pool = db::pool::create_pool(&storage.db_file())?;
             let database = Arc::new(db::Database::new(pool));
             database.run_migrations()?;
 
-            // Managed
-            let plan_registry = Arc::new(managed::PlanRegistry::new());
-            let plan_stats = Arc::new(managed::PlanStats::new());
-            let plan_manager = Arc::new(execution::PlanManager::new(
-                Arc::clone(&plan_registry),
-                Arc::clone(&plan_stats),
-            ));
+            // App State
+            let app_state = managed::AppState::new(storage, database);
 
-            // Repositories
-            let quest_repo = Arc::new(repositories::QuestRepository::new());
-
-            // Services
-            let quest_service = Arc::new(services::QuestService::new(Arc::clone(&quest_repo)));
-
-            // Orchestrators
-            let quest_orchestrator = Arc::new(orchestrators::QuestOrchestrator::new(Arc::clone(
-                &quest_service,
-            )));
-
-            // Load on-disk plans
+            // Plans loading
             let plans_dir = app
                 .path()
                 .resolve("plans", tauri::path::BaseDirectory::Resource)
                 .map_err(|e| e.to_string())?;
-
-            plan_registry
+            app_state
+                .plan_registry
                 .register_all_plans(&plans_dir)
                 .map_err(|e| e.to_string())?;
 
-            let app_state = managed::AppState {
-                storage,
-                database,
-                plan_registry,
-                plan_stats,
-                plan_manager,
-                quest_repo,
-                quest_service,
-                quest_orchestrator,
-            };
+            // Finish
             app.manage(app_state);
-
             log::info!("Tauri setup complete");
             Ok(())
         })

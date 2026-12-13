@@ -1,15 +1,15 @@
-use super::PlanStats;
+use super::PlansStats;
 
 #[derive(Default)]
 pub struct AppStats {
-    plan: PlanStats,
+    plans: PlansStats,
 }
 
 impl AppStats {
     pub fn new() -> Self {
         Self::default()
     }
-    pub fn plan(&self) -> &PlanStats {
-        &self.plan
+    pub fn plans(&self) -> &PlansStats {
+        &self.plans
     }
 }

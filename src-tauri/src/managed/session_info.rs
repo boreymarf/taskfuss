@@ -1,0 +1,34 @@
+use chrono::Utc;
+use diesel::result::QueryResult;
+use serde::Serialize;
+
+use crate::db::DbConn;
+use crate::repositories::SessionRepository;
+
+#[derive(Debug, Clone, Serialize, specta::Type)]
+pub struct SessionInfo {
+    pub id: i32,
+    pub started_at: i64,
+    pub app_version: &'static str,
+    pub tauri_version: &'static str,
+    pub os: &'static str,
+    pub arch: &'static str,
+    pub family: &'static str,
+}
+
+impl SessionInfo {
+    pub fn new(repo: &SessionRepository, conn: &mut DbConn) -> QueryResult<Self> {
+        let started_at = Utc::now().timestamp_millis();
+        let id = repo.create(conn, started_at)?;
+
+        Ok(Self {
+            id,
+            started_at,
+            app_version: env!("CARGO_PKG_VERSION"),
+            tauri_version: tauri::VERSION,
+            os: std::env::consts::OS,
+            arch: std::env::consts::ARCH,
+            family: std::env::consts::FAMILY,
+        })
+    }
+}

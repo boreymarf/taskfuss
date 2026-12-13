@@ -71,3 +71,22 @@ CREATE TABLE
     );
 
 CREATE INDEX idx_records_latest ON records (state_uuid, field_id, created_at DESC);
+
+CREATE TABLE sessions (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,   -- i32 в Rust
+    started_at BIGINT NOT NULL                        -- i64 в Rust
+);
+
+CREATE TABLE hook_stats_sessions (
+    session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    plan_id    TEXT    NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    hook       TEXT    NOT NULL,
+    calls      BIGINT  NOT NULL DEFAULT 0,
+    errors     BIGINT  NOT NULL DEFAULT 0,
+    total_duration_ns BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (session_id, plan_id, hook),
+    CHECK (calls >= 0),
+    CHECK (errors >= 0),
+    CHECK (errors <= calls),
+    CHECK (total_duration_ns >= 0)
+);

@@ -18,7 +18,6 @@ use serde_json::Value;
 #[specta::specta]
 pub fn get_all_plans(app: AppHandle) -> Result<Vec<Plan>, AppError> {
     let app_state = app.state::<AppState>();
-
     Ok(app_state.plan_registry.get_all())
 }
 
@@ -33,16 +32,12 @@ pub fn get_plan_settings_fields(
     let plan = app_state
         .plan_registry
         .get(&plan_id)
-        .ok_or_else(|| PlanError::NotFound { plan_id })?;
+        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
+    let runtime = app_state.plan_manager.create_runtime(&entry_path)?;
 
-    let runtime = &app_state.plan_runtime;
-    let lua = runtime.create_lua_vm();
-    let module = runtime.load_module(&lua, &entry_path)?;
-    let ctx = runtime.create_context(&lua, &entry_path)?;
-
-    runtime.get_settings_fields(&lua, &module, &entry_path, ctx)
+    runtime.get_settings_fields()
 }
 
 #[tauri::command]
@@ -57,17 +52,12 @@ pub fn validate_settings_form(
     let plan = app_state
         .plan_registry
         .get(&plan_id)
-        .ok_or_else(|| PlanError::NotFound { plan_id })?;
+        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
+    let runtime = app_state.plan_manager.create_runtime(&entry_path)?;
 
-    let runtime = &app_state.plan_runtime;
-    let lua = runtime.create_lua_vm();
-    let module = runtime.load_module(&lua, &entry_path)?;
-    let ctx = runtime.create_context(&lua, &entry_path)?;
-
-    let settings_fields = runtime.get_settings_fields(&lua, &module, &entry_path, ctx)?;
-
+    let settings_fields = runtime.get_settings_fields()?;
     validate_form(&settings_fields, &settings_data)?;
 
     Ok(())
