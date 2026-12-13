@@ -48,7 +48,7 @@ pub fn run() {
             commands::plans::get_plan_settings_fields,
             commands::plans::validate_settings_form,
             commands::quests::create_quest,
-            commands::managed::get_plan_runtime_stats,
+            commands::managed::get_session_info,
         ])
         .dangerously_cast_bigints_to_number(); // Yeah fuck it, don't care
 
@@ -127,7 +127,7 @@ pub fn run() {
             database.run_migrations()?;
 
             // App State
-            let app_state = managed::AppState::new(storage, database);
+            let app_state = managed::AppState::new(storage, database).map_err(|e| e.to_string())?;
 
             // Plans loading
             let plans_dir = app
@@ -152,7 +152,7 @@ pub fn run() {
             commands::plans::get_all_plans,
             commands::plans::validate_settings_form,
             commands::quests::create_quest,
-            commands::managed::get_plan_runtime_stats,
+            commands::managed::get_session_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

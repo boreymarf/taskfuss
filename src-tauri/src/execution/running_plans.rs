@@ -24,7 +24,7 @@ impl RunningPlans {
         self.inner.lock().unwrap().remove(&id);
     }
 
-    pub fn list(&self) -> Vec<(Uuid, PathBuf)> {
+    pub fn list(&self) -> Vec<(Uuid, String, PathBuf)> {
         let weaks: Vec<(Uuid, Weak<PlanRuntime>)> = {
             let reg = self.inner.lock().unwrap();
             reg.iter().map(|(id, w)| (*id, w.clone())).collect()
@@ -32,7 +32,10 @@ impl RunningPlans {
 
         weaks
             .into_iter()
-            .filter_map(|(id, w)| w.upgrade().map(|rt| (id, rt.path().to_owned())))
+            .filter_map(|(id, w)| {
+                w.upgrade()
+                    .map(|rt| (id, rt.plan_id().to_string(), rt.path().to_owned()))
+            })
             .collect()
     }
 }

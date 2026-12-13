@@ -7,7 +7,7 @@ use crate::repositories::SessionRepository;
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
 pub struct SessionInfo {
-    pub id: i32,
+    pub session_id: i32,
     pub started_at: i64,
     pub app_version: &'static str,
     pub tauri_version: &'static str,
@@ -19,10 +19,10 @@ pub struct SessionInfo {
 impl SessionInfo {
     pub fn new(repo: &SessionRepository, conn: &mut DbConn) -> QueryResult<Self> {
         let started_at = Utc::now().timestamp_millis();
-        let id = repo.create(conn, started_at)?;
+        let session_id = repo.create(conn, started_at)?;
 
         Ok(Self {
-            id,
+            session_id,
             started_at,
             app_version: env!("CARGO_PKG_VERSION"),
             tauri_version: tauri::VERSION,
