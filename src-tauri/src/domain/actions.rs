@@ -5,9 +5,7 @@ use crate::domain::Field;
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-pub struct QuestCreateParams {
-    // пока пусто — заполняется по мере надобности
-}
+pub struct QuestCreateParams {}
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(tag = "type")]

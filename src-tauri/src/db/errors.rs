@@ -1,3 +1,7 @@
+//! Base database errors.
+//!
+//! Kept separate because the [db] module is self-contained.
+
 use thiserror::Error;
 
 #[derive(specta::Type, Debug, Error, serde::Serialize)]

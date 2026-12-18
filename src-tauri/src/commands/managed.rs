@@ -1,3 +1,5 @@
+//! Commands that return application state.
+
 use tauri::{AppHandle, Manager};
 
 use crate::managed::{AppState, HookStatsSnapshot};

@@ -1,3 +1,5 @@
+//! Database hook handlers used for logging.
+
 use diesel::r2d2::event::{
     AcquireEvent, CheckinEvent, CheckoutEvent, HandleEvent, ReleaseEvent, TimeoutEvent,
 };

@@ -1,16 +1,21 @@
+//! The database module.
+//!
+//! [`Database`] is stored in [`AppState`](crate::managed::AppState) but lives here
+//! rather than in [`managed`](crate::managed), since [db](crate::db) is self-contained.
+
 use diesel::Connection;
 use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
 
 use crate::db::{DbConn, DbError, DbPool};
 use crate::managed::AppState;
-use std::sync::Arc;
 
-pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations");
+const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations");
 
 /// State struct stored in [`AppState`] and serves as the interface for working with the database.
 /// Holds the database pool.
-/// 
-/// Should be cloned and stored in the app state using [`Arc`].
+///
+/// Typically wrapped in [`Arc`](std::sync::Arc) and stored in
+/// [`AppState`](crate::managed::AppState).
 #[derive(Clone)]
 pub struct Database {
     pool: DbPool,
@@ -18,12 +23,15 @@ pub struct Database {
 
 impl Database {
     /// Creates a new `Database` from a `DbPool`.
-    /// The `DbPool` is created separately via the [`create_pool`] function.
+    /// The `DbPool` is created separately via the [`create_pool`](crate::db::create_pool) function.
     pub fn new(pool: DbPool) -> Self {
         Self { pool }
     }
 
-    /// Creates a connection from the pool.
+    /// Takes a connection from the pool.
+    ///
+    /// Blocks if the pool is exhausted, until a connection becomes available
+    /// or the pool's connection timeout elapses.
     pub fn conn(&self) -> Result<DbConn, DbError> {
         Ok(self.pool.get()?)
     }

@@ -1,3 +1,5 @@
+//! Commands for working with [Plans](crate::domain::Plan).
+
 use std::path::Path;
 
 use tauri::{AppHandle, Manager};

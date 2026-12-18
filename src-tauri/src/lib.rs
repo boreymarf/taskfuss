@@ -122,12 +122,12 @@ pub fn run() {
 
             // DB
             let storage = Arc::new(managed::Storage::resolve(app)?);
-            let pool = db::pool::create_pool(&storage.db_file())?;
+            let pool = db::create_pool(db::DbTarget::File(storage.db_file()))?;
             let database = Arc::new(db::Database::new(pool));
             database.run_migrations()?;
 
             // App State
-            let app_state = managed::AppState::new(storage, database);
+            let app_state = managed::AppState::new(storage, database)?;
 
             // Plans loading
             let plans_dir = app

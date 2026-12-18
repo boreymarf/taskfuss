@@ -33,7 +33,7 @@ impl AppState {
         };
 
         let plan_registry = Arc::new(PlanRegistry::new());
-        let plan_stats = Arc::new(PlansStats::new(session_info.id));
+        let plan_stats = Arc::new(PlansStats::new());
         let plan_manager = Arc::new(PlanManager::new(Arc::clone(&plan_stats)));
 
         let quest_repo = Arc::new(QuestRepository::new());
