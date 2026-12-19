@@ -47,6 +47,17 @@ impl Database {
 
     /// Creates a connection `conn` and runs function `F` within a transaction.
     ///
+    /// # Type parameters
+    ///
+    /// - `T`: the success value returned by `F` and passed through unchanged.
+    /// - `E`: the error type of both the closure `F` and the function itself. Must
+    ///   implement `From<DbError>` (connection acquisition) and
+    ///   `From<diesel::result::Error>` (the transaction itself, including rollback).
+    ///   Both bounds are required simultaneously.
+    /// - `F`: the closure executed inside the transaction. Receives a mutable
+    ///   reference to the connection and returns `Result<T, E>`. If it returns `Err`,
+    ///   the transaction is rolled back.
+    ///
     /// # Example
     ///
     /// ```no_run

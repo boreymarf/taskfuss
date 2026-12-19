@@ -1,3 +1,5 @@
+//! Domain models: the core data types used throughout the application
+
 mod plans;
 mod quests;
 mod fields;
