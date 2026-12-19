@@ -16,7 +16,7 @@ export const commands = {
 	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<Field_Serialize[]>("get_plan_settings_fields", { planId }),
 	validateSettingsForm: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("validate_settings_form", { planId, settingsData }),
 	createQuest: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("create_quest", { planId, settingsData }),
-	getPlanRuntimeStats: () => __TAURI_INVOKE<HookStatsSnapshot[]>("get_plan_runtime_stats"),
+	getSessionInfo: () => __TAURI_INVOKE<SessionInfo>("get_session_info"),
 };
 
 /* Types */
@@ -88,13 +88,6 @@ export type FormError = "NotAnObject" | ({ UnknownField: {
 } }) & { Invalid?: never; UnknownField?: never };
 
 export type HookName = "onQuestCreate" | "onRecordCreate" | "getSettingsFields";
-
-export type HookStatsSnapshot = {
-	hook: HookName,
-	calls: number,
-	errors: number,
-	total_duration_ns: number,
-};
 
 /**
  *  Schema for a plain integer input field.
@@ -169,6 +162,16 @@ export type PlanPermissions = PlanPermission[];
 export type PlanRuntimeError = { type: "contextCreate"; path: string } | { type: "loadModule"; path: string } | { type: "hookResolve"; path: string; hook: HookName } | { type: "hookInvoke"; path: string; hook: HookName } | { type: "hookDeserialize"; path: string; hook: HookName };
 
 export type QuestError = { type: "notFound"; questUuid: string } | { type: "alreadyExists"; questUuid: string } | { type: "planNotFound"; planId: string };
+
+export type SessionInfo = {
+	session_id: number,
+	started_at: number,
+	app_version: string,
+	tauri_version: string,
+	os: string,
+	arch: string,
+	family: string,
+};
 
 /**
  *  Schema for a plain text input field.

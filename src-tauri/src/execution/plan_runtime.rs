@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::time::Instant;
 
 use mlua::{Function, Lua, LuaSerdeExt, Table, Value};
@@ -9,25 +8,25 @@ use uuid::Uuid;
 
 use crate::domain::{Field, HookName, QuestCreateAction, QuestCreateParams};
 use crate::errors::{AppError, PlanRuntimeError};
-use crate::managed::PlansStats;
 
 use super::RunningPlans;
+use std::sync::Arc;
 
 pub struct PlanRuntime {
     id: Uuid,
+    plan_id: String,
     path: PathBuf,
     lua: Lua,
     module: Table,
     ctx: Table,
-    stats: Arc<PlansStats>,
     running: Arc<RunningPlans>,
 }
 
 impl PlanRuntime {
     pub(crate) fn load(
         id: Uuid,
+        plan_id: String,
         path: &Path,
-        stats: Arc<PlansStats>,
         running: Arc<RunningPlans>,
     ) -> Result<Self, AppError> {
         let lua = Lua::new();
@@ -53,17 +52,21 @@ impl PlanRuntime {
 
         Ok(Self {
             id,
+            plan_id,
             path: path.to_owned(),
             lua,
             module,
             ctx,
-            stats,
             running,
         })
     }
 
     pub fn id(&self) -> Uuid {
         self.id
+    }
+
+    pub fn plan_id(&self) -> &str {
+        &self.plan_id
     }
 
     pub fn path(&self) -> &Path {
@@ -86,60 +89,49 @@ impl PlanRuntime {
         P: Serialize,
         Out: DeserializeOwned,
     {
-        let start = Instant::now();
         let path_str = self.path.to_string_lossy().into_owned();
 
-        let result = (|| -> Result<Out, AppError> {
-            self.ctx
-                .set("now", chrono::Utc::now().timestamp())
-                .map_err(|e| PlanRuntimeError::ContextCreate {
+        self.ctx
+            .set("now", chrono::Utc::now().timestamp())
+            .map_err(|e| PlanRuntimeError::ContextCreate {
+                path: path_str.clone(),
+                source: e,
+            })?;
+
+        let func: Function =
+            self.module
+                .get(hook.as_str())
+                .map_err(|e| PlanRuntimeError::HookResolve {
                     path: path_str.clone(),
+                    hook,
                     source: e,
                 })?;
 
-            let func: Function =
-                self.module
-                    .get(hook.as_str())
-                    .map_err(|e| PlanRuntimeError::HookResolve {
-                        path: path_str.clone(),
-                        hook,
-                        source: e,
-                    })?;
-
-            let params_value =
-                self.lua
-                    .to_value(&params)
-                    .map_err(|e| PlanRuntimeError::HookInvoke {
-                        path: path_str.clone(),
-                        hook,
-                        source: e,
-                    })?;
-
-            let value =
-                func.call((self.ctx.clone(), params_value))
-                    .map_err(|e| PlanRuntimeError::HookInvoke {
-                        path: path_str.clone(),
-                        hook,
-                        source: e,
-                    })?;
-
-            Ok(self
-                .lua
-                .from_value(value)
-                .map_err(|e| PlanRuntimeError::HookDeserialize {
-                    path: path_str,
+        let params_value =
+            self.lua
+                .to_value(&params)
+                .map_err(|e| PlanRuntimeError::HookInvoke {
+                    path: path_str.clone(),
                     hook,
                     source: e,
-                })?)
-        })();
+                })?;
 
-        let stats = self.stats.hook(hook);
-        stats.inc_calls();
-        stats.add_duration_ns(start.elapsed().as_nanos() as u64);
-        if result.is_err() {
-            stats.inc_errors();
-        }
-        result
+        let value = func.call((self.ctx.clone(), params_value)).map_err(|e| {
+            PlanRuntimeError::HookInvoke {
+                path: path_str.clone(),
+                hook,
+                source: e,
+            }
+        })?;
+
+        Ok(self
+            .lua
+            .from_value(value)
+            .map_err(|e| PlanRuntimeError::HookDeserialize {
+                path: path_str,
+                hook,
+                source: e,
+            })?)
     }
 }
 

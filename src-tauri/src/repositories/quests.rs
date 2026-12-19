@@ -50,3 +50,4 @@ impl QuestRepository {
             .inspect(|&n| trace!("deleted quest {} ({} rows)", quest_uuid, n))
     }
 }
+

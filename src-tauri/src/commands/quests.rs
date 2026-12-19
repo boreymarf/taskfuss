@@ -12,7 +12,7 @@ use crate::managed::AppState;
 #[specta::specta]
 pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Result<(), AppError> {
     log::info!(
-        "create_quest: creating quest for plan_id={}, settings_data={}",
+        "create_quest: plan_id={}, settings_data={}",
         plan_id,
         settings_data
     );
@@ -25,7 +25,9 @@ pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Re
         .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
-    let runtime = app_state.plan_manager.create_runtime(&entry_path)?;
+    let runtime = app_state
+        .plan_manager
+        .create_runtime(&plan_id, &entry_path)?;
 
     app_state
         .quest_orchestrator

@@ -6,7 +6,7 @@ import { onMounted, ref } from 'vue';
 const stats = ref()
 
 const getStats = async () => {
-    stats.value = await commands.getPlanRuntimeStats();
+    stats.value = await commands.getSessionInfo();
 }
 
 onMounted(async () => {
@@ -16,9 +16,8 @@ onMounted(async () => {
 </script>
 
 <template>
-    {{ JSON.stringify(stats, null, 4) }}
+    <pre>{{ JSON.stringify(stats, null, 4) }}</pre>
     <BaseButton @click="getStats">Refresh</BaseButton>
 </template>
 
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>
