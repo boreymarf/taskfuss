@@ -21,6 +21,8 @@ impl QuestService {
         let quest_uuid = new_quest.uuid.clone();
         let plan_id = new_quest.plan_id.clone();
 
+        // 
+
         self.quest_repo
             .create(conn, new_quest)
             .map_err(|e| match e {

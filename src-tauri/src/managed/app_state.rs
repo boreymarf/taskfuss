@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use crate::db::Database;
 use crate::errors::AppError;
-use crate::execution::PlanManager;
-use crate::managed::{PlanRegistry, PlansStats, SessionInfo, Storage};
+use crate::execution::PlanRuntimeManager;
+use crate::managed::{PlanRegistry, SessionInfo, Storage};
 use crate::orchestrators::QuestOrchestrator;
 use crate::repositories::{QuestRepository, SessionRepository};
 use crate::services::QuestService;
@@ -16,8 +16,7 @@ pub struct AppState {
     pub session_repo: Arc<SessionRepository>,
 
     pub plan_registry: Arc<PlanRegistry>,
-    pub plan_stats: Arc<PlansStats>,
-    pub plan_manager: Arc<PlanManager>,
+    pub plan_manager: Arc<PlanRuntimeManager>,
 
     pub quest_repo: Arc<QuestRepository>,
     pub quest_service: Arc<QuestService>,
@@ -33,13 +32,14 @@ impl AppState {
         };
 
         let plan_registry = Arc::new(PlanRegistry::new());
-        let plan_stats = Arc::new(PlansStats::new());
-        let plan_manager = Arc::new(PlanManager::new(Arc::clone(&plan_stats)));
+        let plan_manager = Arc::new(PlanRuntimeManager::new());
 
         let quest_repo = Arc::new(QuestRepository::new());
         let quest_service = Arc::new(QuestService::new(Arc::clone(&quest_repo)));
-        let quest_orchestrator =
-            Arc::new(QuestOrchestrator::new(Arc::clone(&quest_service)));
+        let quest_orchestrator = Arc::new(QuestOrchestrator::new(
+            Arc::clone(&quest_service),
+            Arc::clone(&plan_manager),
+        ));
 
         Ok(Self {
             database,
@@ -47,7 +47,6 @@ impl AppState {
             session_info,
             session_repo,
             plan_registry,
-            plan_stats,
             plan_manager,
             quest_repo,
             quest_service,

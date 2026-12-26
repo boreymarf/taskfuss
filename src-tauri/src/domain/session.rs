@@ -1,10 +1,11 @@
+use chrono::{NaiveDateTime};
 use diesel::prelude::*;
 
 use crate::db::sessions;
 
-#[derive(Queryable, Selectable, Clone, Debug)]
+#[derive(Debug, Clone, Queryable, Selectable, Identifiable)]
 #[diesel(table_name = sessions)]
 pub struct Session {
     pub id: i32,
-    pub started_at: i64,
+    pub started_at: NaiveDateTime,
 }

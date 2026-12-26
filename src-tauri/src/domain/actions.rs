@@ -4,10 +4,6 @@ use serde::{Deserialize, Serialize};
 use crate::domain::Field;
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
-pub struct QuestCreateParams {}
-
-#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(tag = "type")]
 pub enum QuestCreateAction {
     #[serde(rename = "create_quest_state")]

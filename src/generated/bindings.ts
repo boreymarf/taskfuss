@@ -4,7 +4,6 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	greet: (name: string) => __TAURI_INVOKE<string>("greet", { name }),
 	/**
 	 *  A command that returns the list of plans currently registered.
 	 * 
@@ -140,14 +139,46 @@ export type IntFieldSchema_Serialize = {
 	max: number | null,
 };
 
+/**
+ *  A plan: a Lua/Luau mini-application that defines how quests behave.
+ * 
+ *  A plan is the user-facing extension unit. It ships as a folder containing a
+ *  manifest and Lua/Luau source; quests are created from plans, and the plan
+ *  decides how a quest works. Think of it as a small app packaged for the
+ *  todo-list domain.
+ * 
+ *  Plans are discovered and registered by [`PlanRegistry`](crate::managed::PlanRegistry),
+ *  which rejects duplicate ids.
+ */
 export type Plan = {
+	/**
+	 *  Unique identifier, conventionally `"author.name"`.
+	 * 
+	 *  Uniqueness is enforced by [`PlanRegistry`](crate::managed::PlanRegistry).
+	 */
 	id: string,
+	/**  Human-readable name from the plan manifest. */
 	name: string,
+	/**  Author name from the plan manifest. */
 	author: string,
+	/**
+	 *  Internal version of the plan, intended for plan developers.
+	 *  Version selection is not implemented yet.
+	 */
 	version: string,
+	/**
+	 *  Entry file of the plan, relative to the plan root folder.
+	 *  This is the file the Lua interpreter starts from.
+	 */
 	entry: string,
+	/**
+	 *  Path to the plan folder.
+	 *  For plans embedded in the binary, the representation is not decided yet.
+	 */
 	path: string,
+	/**  Language the plan is written in (Lua or Luau). */
 	language: PlanLanguage,
+	/**  Extra permissions the plan requires to run. */
 	permissions: PlanPermissions,
 };
 
@@ -165,7 +196,8 @@ export type QuestError = { type: "notFound"; questUuid: string } | { type: "alre
 
 export type SessionInfo = {
 	session_id: number,
-	started_at: number,
+	/**  Session start time in UTC. */
+	started_at: string,
 	app_version: string,
 	tauri_version: string,
 	os: string,

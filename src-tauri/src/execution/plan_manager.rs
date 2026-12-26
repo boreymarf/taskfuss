@@ -1,17 +1,16 @@
 use std::path::Path;
 use std::sync::Arc;
-
 use uuid::Uuid;
 
+use super::{PlanRuntime, RunningPlans};
+use crate::domain::Plan;
 use crate::errors::AppError;
 
-use super::{PlanRuntime, RunningPlans};
-
-pub struct PlanManager {
+pub struct PlanRuntimeManager {
     running: Arc<RunningPlans>,
 }
 
-impl PlanManager {
+impl PlanRuntimeManager {
     pub fn new() -> Self {
         Self {
             running: Arc::new(RunningPlans::new()),
@@ -22,16 +21,13 @@ impl PlanManager {
         &self.running
     }
 
-    pub fn create_runtime(
-        &self,
-        plan_id: &str,
-        path: &Path,
-    ) -> Result<Arc<PlanRuntime>, AppError> {
+    pub fn create_runtime(&self, plan: &Plan) -> Result<Arc<PlanRuntime>, AppError> {
         let id = Uuid::now_v7();
+        let entry_path = Path::new(&plan.path).join(&plan.entry);
         let rt = Arc::new(PlanRuntime::load(
             id,
-            plan_id.to_string(),
-            path,
+            plan.id.clone(),
+            &entry_path,
             Arc::clone(&self.running),
         )?);
         self.running.insert(id, &rt);
@@ -39,7 +35,7 @@ impl PlanManager {
     }
 }
 
-impl Default for PlanManager {
+impl Default for PlanRuntimeManager {
     fn default() -> Self {
         Self::new()
     }

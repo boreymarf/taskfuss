@@ -22,34 +22,29 @@ use tauri_plugin_log::{
 use specta_typescript::Typescript;
 use tauri_specta::{Builder, collect_commands};
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-#[specta::specta]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
-#[tauri::command]
-fn get_app_data_dir(app: tauri::AppHandle) -> Result<String, String> {
-    app.path()
-        .app_data_dir()
-        .map(|p| p.to_string_lossy().into_owned())
-        .map_err(|e| e.to_string())
-}
+// #[tauri::command]
+// fn get_app_data_dir(app: tauri::AppHandle) -> Result<String, String> {
+//     app.path()
+//         .app_data_dir()
+//         .map(|p| p.to_string_lossy().into_owned())
+//         .map_err(|e| e.to_string())
+// }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Spectra type generation
     let mut builder = Builder::new()
         .commands(tauri_specta::collect_commands![
-            greet,
             commands::plans::get_all_plans,
             commands::debug::debug_something,
             commands::plans::get_plan_settings_fields,
             commands::plans::validate_settings_form,
             commands::quests::create_quest,
-            commands::managed::get_plan_runtime_stats,
+            commands::managed::get_session_info,
         ])
+        // I export `serde_json::Value` in some commands, and its `Number` variant
+        // contains an `i64`, which Specta forbids by default to avoid precision loss.
+        // I need to make a wrapper later or something like that
         .dangerously_cast_bigints_to_number(); // Yeah fuck it, don't care
 
     #[cfg(debug_assertions)]
@@ -145,14 +140,12 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            greet,
-            get_app_data_dir,
             commands::debug::debug_something,
             commands::plans::get_plan_settings_fields,
             commands::plans::get_all_plans,
             commands::plans::validate_settings_form,
             commands::quests::create_quest,
-            commands::managed::get_plan_runtime_stats,
+            commands::managed::get_session_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

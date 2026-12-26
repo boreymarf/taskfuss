@@ -1,6 +1,6 @@
 //! Commands for working with [Plans](crate::domain::Plan).
 
-use std::path::Path;
+use std::{path::Path, sync::Arc};
 
 use tauri::{AppHandle, Manager};
 
@@ -25,22 +25,17 @@ pub fn get_all_plans(app: AppHandle) -> Result<Vec<Plan>, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-pub fn get_plan_settings_fields(
-    app: AppHandle,
-    plan_id: String,
-) -> Result<Vec<Field>, AppError> {
+pub fn get_plan_settings_fields(app: AppHandle, plan_id: String) -> Result<Vec<Field>, AppError> {
     let app_state = app.state::<AppState>();
 
     let plan = app_state
         .plan_registry
         .get(&plan_id)
-        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
+        .ok_or_else(|| PlanError::NotFound {
+            plan_id: plan_id.clone(),
+        })?;
 
-    let entry_path = Path::new(&plan.path).join(&plan.entry);
-    let runtime = app_state
-        .plan_manager
-        .create_runtime(&plan_id, &entry_path)?;
-
+    let runtime = app_state.plan_manager.create_runtime(&plan)?;
     runtime.get_settings_fields()
 }
 
@@ -56,12 +51,11 @@ pub fn validate_settings_form(
     let plan = app_state
         .plan_registry
         .get(&plan_id)
-        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
+        .ok_or_else(|| PlanError::NotFound {
+            plan_id: plan_id.clone(),
+        })?;
 
-    let entry_path = Path::new(&plan.path).join(&plan.entry);
-    let runtime = app_state
-        .plan_manager
-        .create_runtime(&plan_id, &entry_path)?;
+    let runtime = app_state.plan_manager.create_runtime(&plan)?;
 
     let settings_fields = runtime.get_settings_fields()?;
     validate_form(&settings_fields, &settings_data)?;

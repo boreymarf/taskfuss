@@ -19,5 +19,4 @@ DROP INDEX IF EXISTS idx_hook_stats_sessions_plan;
 DROP INDEX IF EXISTS idx_hook_stats_sessions_hook;
 DROP INDEX IF EXISTS idx_hook_stats_sessions_session_hook;
 
-DROP TABLE IF EXISTS hook_stats_sessions;
 DROP TABLE IF EXISTS sessions;

@@ -22,16 +22,16 @@ pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Re
     let plan = app_state
         .plan_registry
         .get(&plan_id)
-        .ok_or_else(|| PlanError::NotFound { plan_id: plan_id.clone() })?;
+        .ok_or_else(|| PlanError::NotFound {
+            plan_id: plan_id.clone(),
+        })?;
 
     let entry_path = Path::new(&plan.path).join(&plan.entry);
-    let runtime = app_state
-        .plan_manager
-        .create_runtime(&plan_id, &entry_path)?;
+    let plan_runtime_manager = app_state.plan_manager.clone();
 
     app_state
         .quest_orchestrator
-        .create_quest(&plan, runtime, settings_data)?;
+        .create_quest(&plan, settings_data)?;
 
     Ok(())
 }
