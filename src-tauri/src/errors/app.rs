@@ -24,6 +24,9 @@ pub enum AppError {
     #[error(transparent)]
     Form(#[from] FormError),
 
+    #[error("serialization error: {0}")]
+    Serialization(String),
+
     // catch-all for anything that isn't a domain error
     #[error("internal error: {0}")]
     Internal(String),
@@ -32,5 +35,11 @@ pub enum AppError {
 impl From<diesel::result::Error> for AppError {
     fn from(e: diesel::result::Error) -> Self {
         DbError::Diesel(e).into()
+    }
+}
+
+impl From<serde_json::Error> for AppError {
+    fn from(e: serde_json::Error) -> Self {
+        AppError::Serialization(e.to_string())
     }
 }

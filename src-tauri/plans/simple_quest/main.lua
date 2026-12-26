@@ -25,11 +25,15 @@ function M.on_quest_create(ctx, params)
     local now = ctx.now
     local day = 24 * 60 * 60
 
+    local function iso(ts)
+        return os.date("!%Y-%m-%dT%H:%M:%S", ts)
+    end
+
     return {
         {
             type = "create_quest_state",
-            starts_at = now,
-            ends_at   = now + day,
+            starts_at = iso(now),
+            ends_at   = iso(now + day),
             internal  = { streak = 0, best_streak = 0, note = "" },
         },
     }

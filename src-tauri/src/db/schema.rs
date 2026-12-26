@@ -1,19 +1,6 @@
 // @generated automatically by Diesel CLI.
 
 diesel::table! {
-    plans (id) {
-        id -> Text,
-        name -> Text,
-        author -> Text,
-        version -> Text,
-        entry -> Text,
-        path -> Text,
-        language -> Text,
-        permissions -> Text,
-    }
-}
-
-diesel::table! {
     quest_states (uuid) {
         uuid -> Text,
         quest_uuid -> Text,
@@ -55,4 +42,4 @@ diesel::table! {
 diesel::joinable!(quest_states -> quests (quest_uuid));
 diesel::joinable!(records -> quest_states (state_uuid));
 
-diesel::allow_tables_to_appear_in_same_query!(plans, quest_states, quests, records, sessions,);
+diesel::allow_tables_to_appear_in_same_query!(quest_states, quests, records, sessions,);

@@ -19,7 +19,7 @@ export const commands = {
 };
 
 /* Types */
-export type AppError = { kind: "plan"; detail: PlanError } | { kind: "quest"; detail: QuestError } | { kind: "db"; detail: DbError } | { kind: "planRuntime"; detail: PlanRuntimeError } | { kind: "form"; detail: FormError } | { kind: "internal"; detail: string };
+export type AppError = { kind: "plan"; detail: PlanError } | { kind: "quest"; detail: QuestError } | { kind: "db"; detail: DbError } | { kind: "planRuntime"; detail: PlanRuntimeError } | { kind: "form"; detail: FormError } | { kind: "serialization"; detail: string } | { kind: "internal"; detail: string };
 
 export type DbError = ({ NonUtf8Path: string }) & { CreateDir?: never; PoolOpen?: never } | ({ CreateDir: {
 	path: string,

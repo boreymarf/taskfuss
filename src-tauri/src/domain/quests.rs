@@ -2,8 +2,9 @@ use chrono::NaiveDateTime;
 use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use uuid::Uuid;
 
-use crate::db::quests;
+use crate::db::{UuidText, quests};
 
 #[derive(
     Serialize,
@@ -18,7 +19,8 @@ use crate::db::quests;
 #[diesel(table_name = quests)]
 #[diesel(primary_key(uuid))]
 pub struct Quest {
-    pub uuid: String,
+    #[diesel(deserialize_as = UuidText)]
+    pub uuid: Uuid,
     pub plan_id: String,
     pub created_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
@@ -27,6 +29,5 @@ pub struct Quest {
 #[derive(Insertable)] 
 #[diesel(table_name = quests)] 
 pub struct NewQuest { 
-    pub uuid: String, 
     pub plan_id: String 
 }

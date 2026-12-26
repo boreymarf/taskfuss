@@ -1,7 +1,8 @@
 use diesel::prelude::*;
 use log::trace;
+use uuid::Uuid;
 
-use crate::db::{DbConn, quests};
+use crate::db::{DbConn, UuidText, quests};
 use crate::domain::{NewQuest, Quest};
 
 pub struct QuestRepository;
@@ -12,8 +13,12 @@ impl QuestRepository {
     }
 
     pub fn create(&self, conn: &mut DbConn, new_quest: NewQuest) -> QueryResult<Quest> {
+        let uuid = Uuid::now_v7();
         diesel::insert_into(quests::table)
-            .values(new_quest)
+            .values((
+                quests::uuid.eq(UuidText(uuid)),
+                quests::plan_id.eq(&new_quest.plan_id),
+            ))
             .returning(Quest::as_returning())
             .get_result(conn)
             .inspect(|quest| trace!("inserted quest {}", quest.uuid))
@@ -50,4 +55,3 @@ impl QuestRepository {
             .inspect(|&n| trace!("deleted quest {} ({} rows)", quest_uuid, n))
     }
 }
-

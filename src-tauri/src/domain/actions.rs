@@ -13,8 +13,8 @@ pub enum QuestCreateAction {
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct CreateQuestStateActionData {
     pub internal: serde_json::Value,
-    pub starts_at: Option<i64>,
-    pub ends_at: Option<i64>,
+    pub starts_at: Option<NaiveDateTime>,
+    pub ends_at: Option<NaiveDateTime>,
     #[serde(default)]
     pub fields: Vec<Field>,
 }

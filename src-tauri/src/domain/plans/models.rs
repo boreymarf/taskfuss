@@ -1,9 +1,7 @@
 use chrono::NaiveDateTime;
-use diesel::prelude::*;
-
-use crate::{db::plans, domain::PlanLanguage};
 
 use super::permissions::PlanPermissions;
+use crate::domain::PlanLanguage;
 
 /// A plan: a Lua/Luau mini-application that defines how quests behave.
 ///
@@ -14,8 +12,7 @@ use super::permissions::PlanPermissions;
 ///
 /// Plans are discovered and registered by [`PlanRegistry`](crate::managed::PlanRegistry),
 /// which rejects duplicate ids.
-#[derive(serde::Serialize, specta::Type, Debug, Clone, Queryable, Selectable, Identifiable)]
-#[diesel(table_name = plans)]
+#[derive(serde::Serialize, specta::Type, Debug, Clone)]
 pub struct Plan {
     /// Unique identifier, conventionally `"author.name"`.
     ///
@@ -40,8 +37,6 @@ pub struct Plan {
     pub permissions: PlanPermissions,
 }
 
-#[derive(Debug, Insertable, AsChangeset)]
-#[diesel(table_name = plans)]
 pub struct NewPlan {
     pub id: String,
     pub name: String,
@@ -49,8 +44,6 @@ pub struct NewPlan {
     pub version: String,
     pub entry: String,
     pub path: String,
-    #[diesel(serialize_as = String)]
     pub language: PlanLanguage,
-    #[diesel(serialize_as = String)]
     pub permissions: PlanPermissions,
 }

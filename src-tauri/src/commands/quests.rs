@@ -5,18 +5,13 @@ use std::path::Path;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
+use crate::db::Database;
 use crate::errors::{AppError, PlanError};
 use crate::managed::AppState;
 
 #[tauri::command]
 #[specta::specta]
 pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Result<(), AppError> {
-    log::info!(
-        "create_quest: plan_id={}, settings_data={}",
-        plan_id,
-        settings_data
-    );
-
     let app_state = app.state::<AppState>();
 
     let plan = app_state
@@ -30,8 +25,15 @@ pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Re
     let plan_runtime_manager = app_state.plan_manager.clone();
 
     app_state
-        .quest_orchestrator
-        .create_quest(&plan, settings_data)?;
+        .database
+        .transaction(|conn| -> Result<(), AppError> {
+            app_state
+                .quest_orchestrator
+                .create_quest(conn, &plan, settings_data)?;
+
+            Ok(())
+        })
+        .inspect_err(|e| log::error!("create_quest transaction failed: {e:?}"))?;
 
     Ok(())
 }

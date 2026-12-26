@@ -1,19 +1,4 @@
 CREATE TABLE
-    plans (
-        id TEXT NOT NULL PRIMARY KEY, -- unique plan id
-        name TEXT NOT NULL,
-        author TEXT NOT NULL,
-        version TEXT NOT NULL,
-        entry TEXT NOT NULL,
-        path TEXT NOT NULL,
-        language TEXT NOT NULL,
-        permissions TEXT NOT NULL, -- JSON array/object
-        CHECK (length (id) > 0),
-        CHECK (language IN ('lua', 'luau')),
-        CHECK (json_valid (permissions))
-    );
-
-CREATE TABLE
     quests (
         uuid TEXT NOT NULL PRIMARY KEY,
         plan_id TEXT NOT NULL,
