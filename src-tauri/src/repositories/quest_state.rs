@@ -5,8 +5,8 @@ use log::trace;
 use uuid::Uuid;
 
 use crate::db::{DbConn, quest_states};
-use crate::domain::{Fields, NewQuestState, QuestState};
-use crate::types::{FieldsText, TimeZoneText, UuidText};
+use crate::domain::{Fields, NewQuestState, QuestState, QuestStateFilter, UpdateQuestState};
+use crate::types::{FieldsText, NullablePatch, TimeZoneText, UuidText};
 
 #[derive(Queryable, Selectable, Debug, Clone)]
 #[diesel(table_name = quest_states)]
@@ -106,6 +106,48 @@ impl TryFrom<QuestStateRow> for QuestState {
     }
 }
 
+#[derive(AsChangeset, Debug)]
+#[diesel(table_name = quest_states)]
+struct QuestStateChangeset {
+    internal: Option<String>,
+    fields: Option<FieldsText>,
+    starts_at_ms: Option<Option<i64>>,
+    starts_at_tz: Option<Option<String>>,
+    ends_at_ms: Option<Option<i64>>,
+    ends_at_tz: Option<Option<String>>,
+    updated_at_ms: i64,
+}
+
+impl From<UpdateQuestState> for QuestStateChangeset {
+    fn from(u: UpdateQuestState) -> Self {
+        let (starts_at_ms, starts_at_tz) = match u.starts_at {
+            NullablePatch::Unchanged => (None, None),
+            NullablePatch::Clear => (Some(None), Some(None)),
+            NullablePatch::Set(z) => (
+                Some(Some(z.timestamp().as_millisecond())),
+                Some(Some(z.time_zone().iana_name().unwrap_or("UTC").to_owned())),
+            ),
+        };
+        let (ends_at_ms, ends_at_tz) = match u.ends_at {
+            NullablePatch::Unchanged => (None, None),
+            NullablePatch::Clear => (Some(None), Some(None)),
+            NullablePatch::Set(z) => (
+                Some(Some(z.timestamp().as_millisecond())),
+                Some(Some(z.time_zone().iana_name().unwrap_or("UTC").to_owned())),
+            ),
+        };
+        Self {
+            internal: u.internal,
+            fields: u.fields.map(FieldsText),
+            starts_at_ms,
+            starts_at_tz,
+            ends_at_ms,
+            ends_at_tz,
+            updated_at_ms: Timestamp::now().as_millisecond(),
+        }
+    }
+}
+
 pub struct QuestStateRepository;
 
 impl QuestStateRepository {
@@ -122,21 +164,24 @@ impl QuestStateRepository {
         row.try_into()
     }
 
-    pub fn get(&self, conn: &mut DbConn, state_uuid: &str) -> QueryResult<QuestState> {
-        let row: QuestStateRow = quest_states::table
-            .find(state_uuid)
-            .first(conn)
-            .inspect(|_| trace!("found quest_state {}", state_uuid))
+    pub fn get(&self, conn: &mut DbConn, filter: QuestStateFilter) -> QueryResult<QuestState> {
+        let row: QuestStateRow = Self::query(filter)
+            .first::<QuestStateRow>(conn)
+            .inspect(|row| trace!("found quest_state {}", row.uuid))
             .inspect_err(|e| {
                 if matches!(e, diesel::result::Error::NotFound) {
-                    trace!("quest_state {} not found", state_uuid);
+                    trace!("quest_state not found");
                 }
             })?;
         row.try_into()
     }
 
-    pub fn get_all(&self, conn: &mut DbConn) -> QueryResult<Vec<QuestState>> {
-        quest_states::table
+    pub fn get_all(
+        &self,
+        conn: &mut DbConn,
+        filter: QuestStateFilter,
+    ) -> QueryResult<Vec<QuestState>> {
+        Self::query(filter)
             .load::<QuestStateRow>(conn)
             .inspect(|rows| trace!("loaded {} quest_states", rows.len()))?
             .into_iter()
@@ -144,24 +189,58 @@ impl QuestStateRepository {
             .collect()
     }
 
-    pub fn get_by_quest(
+    fn query(
+        filter: QuestStateFilter,
+    ) -> quest_states::BoxedQuery<'static, diesel::sqlite::Sqlite> {
+        let mut q = quest_states::table.into_boxed();
+        if let Some(uuid) = filter.uuid {
+            q = q.filter(quest_states::uuid.eq(uuid.to_string()));
+        }
+        if let Some(quest_uuid) = filter.quest_uuid {
+            q = q.filter(quest_states::quest_uuid.eq(quest_uuid.to_string()));
+        }
+        if let Some(internal) = &filter.internal {
+            q = q.filter(quest_states::internal.eq(internal.clone()));
+        }
+        if let Some(ts) = filter.starts_at_from {
+            q = q.filter(quest_states::starts_at_ms.ge(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.starts_at_to {
+            q = q.filter(quest_states::starts_at_ms.le(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.ends_at_from {
+            q = q.filter(quest_states::ends_at_ms.ge(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.ends_at_to {
+            q = q.filter(quest_states::ends_at_ms.le(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.created_at_from {
+            q = q.filter(quest_states::created_at_ms.ge(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.created_at_to {
+            q = q.filter(quest_states::created_at_ms.le(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.updated_at_from {
+            q = q.filter(quest_states::updated_at_ms.ge(ts.as_millisecond()));
+        }
+        if let Some(ts) = filter.updated_at_to {
+            q = q.filter(quest_states::updated_at_ms.le(ts.as_millisecond()));
+        }
+        q
+    }
+
+    pub fn update(
         &self,
         conn: &mut DbConn,
-        quest_uuid: &str,
-    ) -> QueryResult<Vec<QuestState>> {
-        quest_states::table
-            .filter(quest_states::quest_uuid.eq(quest_uuid))
-            .load::<QuestStateRow>(conn)
-            .inspect(|rows| {
-                trace!(
-                    "loaded {} quest_states for quest {}",
-                    rows.len(),
-                    quest_uuid
-                )
-            })?
-            .into_iter()
-            .map(TryInto::try_into)
-            .collect()
+        state_uuid: &str,
+        update: UpdateQuestState,
+    ) -> QueryResult<QuestState> {
+        let row: QuestStateRow = diesel::update(quest_states::table.find(state_uuid))
+            .set(QuestStateChangeset::from(update))
+            .returning(QuestStateRow::as_returning())
+            .get_result(conn)
+            .inspect(|row| trace!("updated quest_state {}", row.uuid))?;
+        row.try_into()
     }
 
     pub fn delete(&self, conn: &mut DbConn, state_uuid: &str) -> QueryResult<usize> {

@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
 use diesel::result::{DatabaseErrorKind, Error as DieselError};
+use uuid::Uuid;
 
 use crate::db::DbConn;
-use crate::domain::{NewQuestState, QuestState};
+use crate::domain::{NewQuestState, QuestState, QuestStateFilter, UpdateQuestState};
 use crate::errors::{AppError, QuestError};
 use crate::repositories::QuestStateRepository;
 
@@ -35,23 +36,48 @@ impl QuestStateService {
             })
     }
 
-    pub fn get(&self, conn: &mut DbConn, state_uuid: &str) -> Result<QuestState, AppError> {
+    pub fn get(&self, conn: &mut DbConn, state_uuid: Uuid) -> Result<QuestState, AppError> {
         self.quest_state_repo
-            .get(conn, state_uuid)
+            .get(
+                conn,
+                QuestStateFilter {
+                    uuid: Some(state_uuid),
+                    ..Default::default()
+                },
+            )
             .map_err(AppError::from)
     }
 
     pub fn get_all(&self, conn: &mut DbConn) -> Result<Vec<QuestState>, AppError> {
-        self.quest_state_repo.get_all(conn).map_err(AppError::from)
+        self.quest_state_repo
+            .get_all(conn, QuestStateFilter::default())
+            .map_err(AppError::from)
     }
 
     pub fn get_by_quest(
         &self,
         conn: &mut DbConn,
-        quest_uuid: &str,
+        quest_uuid: Uuid,
     ) -> Result<Vec<QuestState>, AppError> {
         self.quest_state_repo
-            .get_by_quest(conn, quest_uuid)
+            .get_all(
+                conn,
+                QuestStateFilter {
+                    quest_uuid: Some(quest_uuid),
+                    ..Default::default()
+                },
+            )
+            .map_err(AppError::from)
+    }
+
+    pub fn update(
+        &self,
+        conn: &mut DbConn,
+        state_uuid: &str,
+        update: UpdateQuestState,
+    ) -> Result<QuestState, AppError> {
+        self.quest_state_repo
+            .update(conn, state_uuid, update)
             .map_err(AppError::from)
     }
 
