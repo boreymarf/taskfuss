@@ -41,7 +41,7 @@ impl PlanRuntime {
         let ctx = lua
             .create_table()
             .and_then(|t| {
-                t.set("now", chrono::Utc::now().timestamp())?;
+                t.set("now", jiff::Timestamp::now().as_second())?;
                 Ok(t)
             })
             .map_err(|e| PlanRuntimeError::ContextCreate {
@@ -91,7 +91,7 @@ impl PlanRuntime {
         let path_str = self.path.to_string_lossy().into_owned();
 
         self.ctx
-            .set("now", chrono::Utc::now().timestamp())
+            .set("now", jiff::Timestamp::now().as_second())
             .map_err(|e| PlanRuntimeError::ContextCreate {
                 path: path_str.clone(),
                 source: e,

@@ -6,10 +6,12 @@ diesel::table! {
         quest_uuid -> Text,
         internal -> Text,
         fields -> Text,
-        starts_at -> Nullable<Timestamp>,
-        ends_at -> Nullable<Timestamp>,
-        created_at -> Timestamp,
-        updated_at -> Timestamp,
+        starts_at_ms -> Nullable<BigInt>,
+        starts_at_tz -> Nullable<Text>,
+        ends_at_ms -> Nullable<BigInt>,
+        ends_at_tz -> Nullable<Text>,
+        created_at_ms -> BigInt,
+        updated_at_ms -> BigInt,
     }
 }
 
@@ -17,8 +19,8 @@ diesel::table! {
     quests (uuid) {
         uuid -> Text,
         plan_id -> Text,
-        created_at -> Timestamp,
-        updated_at -> Timestamp,
+        created_at_ms -> BigInt,
+        updated_at_ms -> BigInt,
     }
 }
 
@@ -29,14 +31,14 @@ diesel::table! {
         field_id -> Text,
         author -> Text,
         data -> Text,
-        created_at -> Timestamp,
+        created_at_ms -> BigInt,
     }
 }
 
 diesel::table! {
     sessions (id) {
         id -> Integer,
-        started_at -> Timestamp,
+        started_at_ms -> BigInt,
     }
 }
 

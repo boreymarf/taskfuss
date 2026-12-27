@@ -10,7 +10,6 @@ use crate::errors::{AppError, PlanError};
 use crate::managed::AppState;
 
 #[tauri::command]
-#[specta::specta]
 pub fn create_quest(app: AppHandle, plan_id: String, settings_data: Value) -> Result<(), AppError> {
     let app_state = app.state::<AppState>();
 

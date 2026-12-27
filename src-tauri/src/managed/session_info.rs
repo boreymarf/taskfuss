@@ -1,5 +1,5 @@
-use chrono::{DateTime, Utc};
 use diesel::result::QueryResult;
+use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::db::DbConn;
@@ -8,8 +8,7 @@ use crate::repositories::SessionRepository;
 #[derive(Debug, Clone, Serialize, specta::Type)]
 pub struct SessionInfo {
     pub session_id: i32,
-    /// Session start time in UTC.
-    pub started_at: DateTime<Utc>,
+    pub started_at: Timestamp,
     pub app_version: &'static str,
     pub tauri_version: &'static str,
     pub os: &'static str,
@@ -19,8 +18,8 @@ pub struct SessionInfo {
 
 impl SessionInfo {
     pub fn new(repo: &SessionRepository, conn: &mut DbConn) -> QueryResult<Self> {
-        let started_at = Utc::now();
-        let session_id = repo.create(conn, started_at.naive_utc())?;
+        let started_at = Timestamp::now();
+        let session_id = repo.create(conn, started_at)?;
 
         Ok(Self {
             session_id,

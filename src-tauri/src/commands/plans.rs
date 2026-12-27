@@ -13,14 +13,12 @@ use serde_json::Value;
 /// # Errors
 /// - Any plan error is returned as [`AppError`].
 #[tauri::command]
-#[specta::specta]
 pub fn get_all_plans(app: AppHandle) -> Result<Vec<Plan>, AppError> {
     let app_state = app.state::<AppState>();
     Ok(app_state.plan_registry.get_all())
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_plan_settings_fields(app: AppHandle, plan_id: String) -> Result<Fields, AppError> {
     let app_state = app.state::<AppState>();
 
@@ -36,7 +34,6 @@ pub fn get_plan_settings_fields(app: AppHandle, plan_id: String) -> Result<Field
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn validate_settings_form(
     app: AppHandle,
     plan_id: String,

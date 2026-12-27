@@ -1,4 +1,4 @@
-use chrono::NaiveDateTime;
+use jiff::ZonedDateTime;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{Field, Fields};
@@ -13,8 +13,8 @@ pub enum QuestCreateAction {
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct CreateQuestStateActionData {
     pub internal: serde_json::Value,
-    pub starts_at: Option<NaiveDateTime>,
-    pub ends_at: Option<NaiveDateTime>,
+    pub starts_at: Option<ZonedDateTime>,
+    pub ends_at: Option<ZonedDateTime>,
     #[serde(default)]
     pub fields: Fields,
 }

@@ -5,11 +5,11 @@ mod fields;
 mod plans;
 mod quest_state;
 mod quests;
-mod session;
+mod sessions;
 
 pub(crate) use actions::*;
 pub(crate) use fields::*;
 pub(crate) use plans::*;
 pub(crate) use quest_state::*;
 pub(crate) use quests::*;
-pub(crate) use session::*;
+pub(crate) use sessions::*;

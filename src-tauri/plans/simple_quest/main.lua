@@ -26,7 +26,8 @@ function M.on_quest_create(ctx, params)
     local day = 24 * 60 * 60
 
     local function iso(ts)
-        return os.date("!%Y-%m-%dT%H:%M:%S", ts)
+        local msk = ts + 3 * 3600
+        return os.date("!%Y-%m-%dT%H:%M:%S", msk) .. "+03:00[Europe/Moscow]"
     end
 
     return {
