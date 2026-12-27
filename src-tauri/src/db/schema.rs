@@ -5,6 +5,7 @@ diesel::table! {
         uuid -> Text,
         quest_uuid -> Text,
         internal -> Text,
+        fields -> Text,
         starts_at -> Nullable<Timestamp>,
         ends_at -> Nullable<Timestamp>,
         created_at -> Timestamp,

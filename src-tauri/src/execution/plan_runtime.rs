@@ -7,7 +7,7 @@ use std::time::Instant;
 use uuid::Uuid;
 
 use super::RunningPlans;
-use crate::domain::{Field, HookName, QuestCreateAction, QuestCreateParams};
+use crate::domain::{Field, Fields, HookName, QuestCreateAction, QuestCreateParams};
 use crate::errors::AppError;
 use crate::execution::PlanRuntimeError;
 
@@ -72,7 +72,7 @@ impl PlanRuntime {
         &self.path
     }
 
-    pub fn get_settings_fields(&self) -> Result<Vec<Field>, AppError> {
+    pub fn get_settings_fields(&self) -> Result<Fields, AppError> {
         self.invoke_hook(HookName::GetSettingsFields, ())
     }
 

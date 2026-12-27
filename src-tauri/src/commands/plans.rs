@@ -1,14 +1,10 @@
 //! Commands for working with [Plans](crate::domain::Plan).
 
-use std::{path::Path, sync::Arc};
-
 use tauri::{AppHandle, Manager};
 
-use crate::{
-    domain::{Field, Plan, validate_form},
-    errors::{AppError, FormError, PlanError},
-    managed::AppState,
-};
+use crate::domain::{Fields, Plan};
+use crate::errors::{AppError, PlanError};
+use crate::managed::AppState;
 
 use serde_json::Value;
 
@@ -25,7 +21,7 @@ pub fn get_all_plans(app: AppHandle) -> Result<Vec<Plan>, AppError> {
 
 #[tauri::command]
 #[specta::specta]
-pub fn get_plan_settings_fields(app: AppHandle, plan_id: String) -> Result<Vec<Field>, AppError> {
+pub fn get_plan_settings_fields(app: AppHandle, plan_id: String) -> Result<Fields, AppError> {
     let app_state = app.state::<AppState>();
 
     let plan = app_state
@@ -58,7 +54,7 @@ pub fn validate_settings_form(
     let runtime = app_state.plan_manager.create_runtime(&plan)?;
 
     let settings_fields = runtime.get_settings_fields()?;
-    validate_form(&settings_fields, &settings_data)?;
+    settings_fields.validate(&settings_data)?;
 
     Ok(())
 }

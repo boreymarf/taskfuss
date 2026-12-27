@@ -9,6 +9,7 @@ mod managed;
 mod orchestrators;
 mod repositories;
 mod services;
+mod types;
 
 use std::sync::Arc;
 

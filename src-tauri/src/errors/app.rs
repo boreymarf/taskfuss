@@ -3,7 +3,7 @@ use thiserror::Error;
 
 use super::PlanError;
 use crate::db::DbError;
-use crate::errors::{FieldValueError, FormError, QuestError};
+use crate::errors::{FieldValueError, FieldValidationError, QuestError};
 use crate::execution::PlanRuntimeError;
 
 #[derive(specta::Type, Debug, Error, Serialize)]
@@ -22,7 +22,7 @@ pub enum AppError {
     PlanRuntime(#[from] PlanRuntimeError),
 
     #[error(transparent)]
-    Form(#[from] FormError),
+    Form(#[from] FieldValidationError),
 
     #[error("serialization error: {0}")]
     Serialization(String),

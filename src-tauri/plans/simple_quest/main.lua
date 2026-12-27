@@ -35,6 +35,17 @@ function M.on_quest_create(ctx, params)
             starts_at = iso(now),
             ends_at   = iso(now + day),
             internal  = { streak = 0, best_streak = 0, note = "" },
+            fields    = {
+                {
+                    id = "done",
+                    type = "int",
+                    required = true,
+                    label = "Сделано сегодня",
+                    default = 0,
+                    min = 0,
+                    max = 100,
+                },
+            },
         },
     }
 end

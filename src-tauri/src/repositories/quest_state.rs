@@ -2,8 +2,9 @@ use diesel::prelude::*;
 use log::trace;
 use uuid::Uuid;
 
-use crate::db::{DbConn, UuidText, quest_states};
+use crate::db::{DbConn, quest_states};
 use crate::domain::{NewQuestState, QuestState};
+use crate::types::{FieldsText, UuidText};
 
 pub struct QuestStateRepository;
 
@@ -20,6 +21,7 @@ impl QuestStateRepository {
                 quest_states::uuid.eq(UuidText(uuid)),
                 quest_states::quest_uuid.eq(UuidText(new_state.quest_uuid)),
                 quest_states::internal.eq(&new_state.internal),
+                quest_states::fields.eq(FieldsText(new_state.fields)),
                 quest_states::starts_at.eq(new_state.starts_at),
                 quest_states::ends_at.eq(new_state.ends_at),
             ))

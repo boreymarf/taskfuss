@@ -1,9 +1,9 @@
-use std::sync::Arc;
 use serde_json::Value;
+use std::sync::Arc;
 
 use crate::db::DbConn;
 use crate::domain::{
-    CreateQuestStateActionData, NewQuest, NewQuestState, Plan, Quest, QuestCreateAction, QuestCreateParams,
+    CreateQuestStateActionData, Fields, NewQuest, NewQuestState, Plan, Quest, QuestCreateAction, QuestCreateParams,
 };
 use crate::errors::AppError;
 use crate::execution::{PlanRuntime, PlanRuntimeManager};
@@ -59,10 +59,11 @@ impl QuestOrchestrator {
             match action {
                 QuestCreateAction::CreateQuestState(data) => {
                     let new_state = NewQuestState {
-                        quest_uuid: quest.uuid.clone(),
+                        quest_uuid: quest.uuid,
                         internal: serde_json::to_string(&data.internal).map_err(AppError::from)?, // TODO: Хз, не нравится тут парсить Value
                         starts_at: data.starts_at,
                         ends_at: data.ends_at,
+                        fields: data.fields,
                     };
 
                     self.quest_state_service.create(conn, new_state)?;

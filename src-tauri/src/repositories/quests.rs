@@ -2,8 +2,9 @@ use diesel::prelude::*;
 use log::trace;
 use uuid::Uuid;
 
-use crate::db::{DbConn, UuidText, quests};
+use crate::db::{DbConn, quests};
 use crate::domain::{NewQuest, Quest};
+use crate::types::UuidText;
 
 pub struct QuestRepository;
 

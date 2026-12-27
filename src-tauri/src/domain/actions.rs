@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 
-use crate::domain::Field;
+use crate::domain::{Field, Fields};
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(tag = "type")]
@@ -16,5 +16,5 @@ pub struct CreateQuestStateActionData {
     pub starts_at: Option<NaiveDateTime>,
     pub ends_at: Option<NaiveDateTime>,
     #[serde(default)]
-    pub fields: Vec<Field>,
+    pub fields: Fields,
 }

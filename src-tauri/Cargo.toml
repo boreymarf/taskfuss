@@ -31,6 +31,7 @@ diesel = { version = "2.2.0", features = [
     "returning_clauses_for_sqlite_3_35",
     "r2d2",
     "chrono",
+    "serde_json",
 ] }
 libsqlite3-sys = { version = "0.35.0", features = ["bundled"] }
 chrono = { version = "0.4.45", features = ["serde"] }

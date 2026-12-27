@@ -31,7 +31,7 @@ pub enum FieldValueError {
 }
 
 #[derive(specta::Type, Debug, thiserror::Error, Serialize)]
-pub enum FormError {
+pub enum FieldValidationError {
     #[error("values must be a JSON object")]
     NotAnObject,
     #[error("unknown field: {key}")]

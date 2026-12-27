@@ -24,6 +24,7 @@ CREATE TABLE
         uuid TEXT NOT NULL PRIMARY KEY,
         quest_uuid TEXT NOT NULL REFERENCES quests (uuid) ON DELETE CASCADE,
         internal TEXT NOT NULL DEFAULT '{}',
+        fields TEXT NOT NULL DEFAULT '[]',
         starts_at TIMESTAMP,
         ends_at TIMESTAMP,
         created_at TIMESTAMP NOT NULL DEFAULT (strftime ('%Y-%m-%d %H:%M:%f', 'now')),

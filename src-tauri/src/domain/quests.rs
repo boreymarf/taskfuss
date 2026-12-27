@@ -4,18 +4,10 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
 
-use crate::db::{UuidText, quests};
+use crate::db::quests;
+use crate::types::UuidText;
 
-#[derive(
-    Serialize,
-    Deserialize,
-    Type,
-    Debug,
-    Clone,
-    Queryable,
-    Selectable,
-    Identifiable,
-)]
+#[derive(Serialize, Deserialize, Type, Debug, Clone, Queryable, Selectable, Identifiable)]
 #[diesel(table_name = quests)]
 #[diesel(primary_key(uuid))]
 pub struct Quest {
@@ -26,8 +18,8 @@ pub struct Quest {
     pub updated_at: NaiveDateTime,
 }
 
-#[derive(Insertable)] 
-#[diesel(table_name = quests)] 
-pub struct NewQuest { 
-    pub plan_id: String 
+#[derive(Insertable)]
+#[diesel(table_name = quests)]
+pub struct NewQuest {
+    pub plan_id: String,
 }

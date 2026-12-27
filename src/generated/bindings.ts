@@ -12,14 +12,14 @@ export const commands = {
 	 */
 	getAllPlans: () => __TAURI_INVOKE<Plan[]>("get_all_plans"),
 	debugSomething: () => __TAURI_INVOKE<null>("debug_something"),
-	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<Field_Serialize[]>("get_plan_settings_fields", { planId }),
+	getPlanSettingsFields: (planId: string) => __TAURI_INVOKE<Fields_Serialize>("get_plan_settings_fields", { planId }),
 	validateSettingsForm: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("validate_settings_form", { planId, settingsData }),
 	createQuest: (planId: string, settingsData: Value) => __TAURI_INVOKE<null>("create_quest", { planId, settingsData }),
 	getSessionInfo: () => __TAURI_INVOKE<SessionInfo>("get_session_info"),
 };
 
 /* Types */
-export type AppError = { kind: "plan"; detail: PlanError } | { kind: "quest"; detail: QuestError } | { kind: "db"; detail: DbError } | { kind: "planRuntime"; detail: PlanRuntimeError } | { kind: "form"; detail: FormError } | { kind: "serialization"; detail: string } | { kind: "internal"; detail: string };
+export type AppError = { kind: "plan"; detail: PlanError } | { kind: "quest"; detail: QuestError } | { kind: "db"; detail: DbError } | { kind: "planRuntime"; detail: PlanRuntimeError } | { kind: "form"; detail: FieldValidationError } | { kind: "serialization"; detail: string } | { kind: "internal"; detail: string };
 
 export type DbError = ({ NonUtf8Path: string }) & { CreateDir?: never; PoolOpen?: never } | ({ CreateDir: {
 	path: string,
@@ -35,6 +35,12 @@ export type DbError = ({ NonUtf8Path: string }) & { CreateDir?: never; PoolOpen?
  *  can validate without matching on variants.
  */
 export type Field = Field_Serialize | Field_Deserialize;
+
+export type FieldValidationError = "NotAnObject" | ({ UnknownField: {
+	key: string,
+} }) & { DuplicateFieldId?: never; Invalid?: never } | ({ Invalid: { [key in string]: FieldValueError } }) & { DuplicateFieldId?: never; UnknownField?: never } | ({ DuplicateFieldId: {
+	id: string,
+} }) & { Invalid?: never; UnknownField?: never };
 
 export type FieldValueError = "Required" | ({ WrongType: {
 	expected: string,
@@ -80,11 +86,11 @@ export type Field_Serialize = {
 	type: "int",
 } & IntFieldSchema_Serialize;
 
-export type FormError = "NotAnObject" | ({ UnknownField: {
-	key: string,
-} }) & { DuplicateFieldId?: never; Invalid?: never } | ({ Invalid: { [key in string]: FieldValueError } }) & { DuplicateFieldId?: never; UnknownField?: never } | ({ DuplicateFieldId: {
-	id: string,
-} }) & { Invalid?: never; UnknownField?: never };
+export type Fields = Fields_Serialize | Fields_Deserialize;
+
+export type Fields_Deserialize = Field_Deserialize[];
+
+export type Fields_Serialize = Field_Serialize[];
 
 export type HookName = "onQuestCreate" | "onRecordCreate" | "getSettingsFields";
 
